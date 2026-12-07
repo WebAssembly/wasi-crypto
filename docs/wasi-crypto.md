@@ -385,6 +385,10 @@ A `wasi-crypto` implementation MUST implement the following algorithms, and MUST
 | `ML-DSA-87`          | ML-DSA-87 post-quantum signature scheme, as standardized by NIST                                                        |
 | `ML-DSA-65`          | ML-DSA-65 post-quantum signature scheme, as standardized by NIST                                                        |
 | `ML-DSA-44`          | ML-DSA-44 post-quantum signature scheme, as standardized by NIST                                                        |
+| `SLH-DSA-SHA2-128S`  | SLH-DSA-SHA2-128S post-quantum signature scheme, as standardized by NIST                                                |
+| `SLH-DSA-SHA2-128F`  | SLH-DSA-SHA2-128F post-quantum signature scheme, as standardized by NIST                                                |
+| `SLH-DSA-SHA2-128S`  | SLH-DSA-SHA2-128S post-quantum signature scheme, as standardized by NIST                                                |
+| `SLH-DSA-SHA2-128F`  | SLH-DSA-SHA2-128F post-quantum signature scheme, as standardized by NIST                                                |
 | `XOODYAK-128`        | XOODYAK lightweight scheme, as specified in the most recent submission to NIST competition for lightweight cryptography |
 | `XCHACHA20-POLY1305` | ChaCha20-Poly1305 AEAD with an extended nonce, as specified in the most recent `draft-irtf-cfrg-xchacha` CFRG draft     |
 | `ASCON-AEAD`         | ASCON lightweight authenticated cipher, as standardized by NIST in SP 800-232                                           |

@@ -640,6 +640,23 @@ Guest applications should not make any assertion about the maximum supported len
 
 Additional `signature_state_update()`+`signature_state_sign()` sequences can be made in order to incrementally sign the input since the beginning of the transcript.
 
+Nonces and random bytes required by a signature algorithm are never supplied by guest applications.
+Generating them is the responsibility of the host.
+
+Whenever a vetted construction exists for an algorithm, a host SHOULD compute hedged signatures: the value that has to be unique to every signature is derived from the secret key, the message and fresh random bytes, instead of from random bytes alone, or from the key and the message alone.
+Hedging is meant to keep signing safe when the random number generator misbehaves, and to make the fault attacks that fully deterministic signatures are exposed to more difficult.
+
+- `ML-DSA` and `SLH-DSA` SHOULD use the hedged variants, which are the default ones in FIPS 204 and FIPS 205.
+- `ECDSA` nonces MUST either be computed with the deterministic procedure of RFC 6979, or be uniformly distributed integers in the `[1, n-1]` range obtained from a cryptographically secure random number generator, `n` being the order of the group. A host SHOULD prefer the variant described in section 3.6 of RFC 6979, where random bytes are an additional input of the deterministic procedure.
+- `Ed25519` and `Ed448` signatures MUST be computed as specified in RFC 8032, which is deterministic, or with a hedged construction built on top of it, such as the one from the most recent `draft-irtf-cfrg-det-sigs-with-noise` CFRG draft. These signatures are verified exactly as specified in RFC 8032.
+- `RSA_PSS` signatures MUST use a salt that is generated for every signature with a cryptographically secure random number generator.
+
+As a result, guest applications MUST NOT expect two signatures of the same input to be identical, and MUST NOT expect them to be different either.
+In both cases, signatures verify the same way.
+The API doesn't provide a way to force one behavior or the other.
+
+If the signing procedure used by the host requires random bytes and the host cannot securely generate them, `signature_state_sign()` MUST return `rng_error`.
+
 Example usage:
 
 ```rust
@@ -669,7 +686,7 @@ The `invalid_signature` error code is reserved for signatures that cannot be val
 
 ```rust
 let pk_handle = publickey_import(AlgorithmType::Signatures, "ECDSA_P256_SHA256", encoded_pk, PublicKeyEncoding::Sec)?;
-let signature_handle = signature_import(AlgorithmType::Signatures, "ECDSA_P256_SHA256", encoded_sig, SignatureEncoding::Der)?;
+let signature_handle = signature_import("ECDSA_P256_SHA256", encoded_sig, SignatureEncoding::Der)?;
 let state_handle = signature_verification_state_open(pk_handle)?;
 signature_verification_state_update(state_handle, "message")?;
 signature_verification_state_verify(state_handle, signature_handle)?;

@@ -3,8 +3,8 @@ package wasi:crypto@0.11.0;
 interface wasi-ephemeral-crypto-signatures-batch {
   use wasi-ephemeral-crypto-common.{crypto-errno, signature-verification-state, signature, signature-state};
 
-  /// The result of a signature sign operation. A pair of the signature and an error code.
-  type signature-sign-result = tuple<signature, crypto-errno>;
+  /// The result of a signature sign operation: a signature, or the reason why it could not be computed.
+  type signature-sign-result = result<signature, crypto-errno>;
 
   /// A list of signature_sign results.
   type signature-results = list<signature-sign-result>;
@@ -30,10 +30,9 @@ interface wasi-ephemeral-crypto-signatures-batch {
   ///  - `not_implemented`: Batch functionality is not supported.
   ///  - `unsupported_feature`: Inconsistent operations within the batch, e.g. not all operations in the batch use the same algorithm.
   ///
-  /// If the batch was processed, the result of each operation in the batch
-  /// is a pair of a $crypto_errno error code and a signature. The error code
-  /// indicates if that operation succeeded or failed. The signature is only
-  /// valid if the error code indicates success.
+  /// If the batch was processed, there is one result for every state, in the
+  /// same order. Each of them is either a signature, or the $crypto_errno
+  /// error code of the operation that failed.
   ///
   /// Example usage:
   ///
@@ -52,16 +51,18 @@ interface wasi-ephemeral-crypto-signatures-batch {
   /// signature_state_update(state_handle, b"message part 2")?;
   /// state_handles.push(state_handle);
   ///
-  /// let sig_handles = batch_signature_state_sign(state_handles)?;
+  /// let results = batch_signature_state_sign(state_handles)?;
   ///
-  /// let raw_sig1 = signature_export(sig_handle[0], SignatureEncoding::Raw)?;
-  /// let raw_sig2 = signature_export(sig_handle[1], SignatureEncoding::Raw)?;
+  /// for result in results {
+  ///     let sig_handle = result?;
+  ///     let raw_sig = signature_export(sig_handle, SignatureEncoding::Raw)?;
+  /// }
   /// ```
   batch-signature-state-sign: func(states: list<borrow<signature-state>>) -> result<signature-results, crypto-errno>;
 
   /// Verify a batch of signatures.
   ///
-  /// This is a batch version of the signature_state_verify operation and is
+  /// This is a batch version of the signature_verification_state_verify operation and is
   /// an extension of the wasi_ephemeral_crypto_signatures module.
   ///
   /// The batch operation returns an error code of type $crypto_errno that
@@ -80,21 +81,21 @@ interface wasi-ephemeral-crypto-signatures-batch {
   /// Example usage:
   ///
   /// ```rust
-  /// let kp_handle = keypair_import(AlgorithmType::Signatures, "Ed25519", encoded, KeypairEncoding::Raw)?;
+  /// let pk_handle = publickey_import(AlgorithmType::Signatures, "Ed25519", encoded, PublicKeyEncoding::Raw)?;
   ///
   /// let mut batch = Vec::new();
   ///
-  /// let state_handle = signature_verification_state_open(kp_handle, None)?;
+  /// let state_handle = signature_verification_state_open(pk_handle, None)?;
   /// signature_verification_state_update(state_handle, b"message part 1")?;
   /// signature_verification_state_update(state_handle, b"message part 2")?;
-  /// state_handles.push((state_handle, signature1));
+  /// batch.push((state_handle, signature1));
   ///
-  /// let state_handle = signature_verification_state_open(kp_handle, None)?;
+  /// let state_handle = signature_verification_state_open(pk_handle, None)?;
   /// signature_verification_state_update(state_handle, b"message part 1")?;
   /// signature_verification_state_update(state_handle, b"message part 2")?;
-  /// state_handles.push((state_handle, signature2));
+  /// batch.push((state_handle, signature2));
   ///
-  /// let results = batch_signature_state_verify(state_handles)?;
+  /// let results = batch_signature_state_verify(batch)?;
   /// ```
   batch-signature-state-verify: func(states: list<signature-verification-input>) -> result<signature-verification-results, crypto-errno>;
 }

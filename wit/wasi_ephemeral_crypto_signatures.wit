@@ -36,7 +36,7 @@ interface wasi-ephemeral-crypto-signatures {
   /// Example usage:
   ///
   /// ```rust
-  /// let signature_handle = ctx.signature_import("ECDSA_P256_SHA256", SignatureEncoding::DER, encoded)?;
+  /// let signature_handle = ctx.signature_import("ECDSA_P256_SHA256", encoded, SignatureEncoding::Der)?;
   /// ```
   signature-import: func(algorithm: string, encoded: list<u8>, encoding: signature-encoding) -> result<signature, crypto-errno>;
 
@@ -89,6 +89,9 @@ interface wasi-ephemeral-crypto-signatures {
   /// Compute a signature for all the data collected up to that point.
   ///
   /// The function can be called multiple times for incremental signing.
+  ///
+  /// Signatures may be randomized: signing the same data twice doesn't necessarily return the same signature.
+  /// The function returns `rng_error` if random bytes are needed and the host cannot get them.
   signature-state-sign: func(state: borrow<signature-state>) -> result<signature, crypto-errno>;
 
   /// Create a new state to collect data to verify a signature on.

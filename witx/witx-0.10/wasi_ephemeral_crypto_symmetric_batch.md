@@ -5,7 +5,7 @@
 
 ### Types list:
 
-[**[All](#types)**] - [_[`crypto_errno`](#crypto_errno)_] - [_[`keypair_encoding`](#keypair_encoding)_] - [_[`publickey_encoding`](#publickey_encoding)_] - [_[`secretkey_encoding`](#secretkey_encoding)_] - [_[`signature_encoding`](#signature_encoding)_] - [_[`algorithm_type`](#algorithm_type)_] - [_[`version`](#version)_] - [_[`size`](#size)_] - [_[`timestamp`](#timestamp)_] - [_[`u64`](#u64)_] - [_[`array_output`](#array_output)_] - [_[`options`](#options)_] - [_[`secrets_manager`](#secrets_manager)_] - [_[`keypair`](#keypair)_] - [_[`signature_state`](#signature_state)_] - [_[`signature`](#signature)_] - [_[`publickey`](#publickey)_] - [_[`secretkey`](#secretkey)_] - [_[`signature_verification_state`](#signature_verification_state)_] - [_[`symmetric_state`](#symmetric_state)_] - [_[`symmetric_key`](#symmetric_key)_] - [_[`symmetric_tag`](#symmetric_tag)_] - [_[`opt_options_u`](#opt_options_u)_] - [_[`opt_options`](#opt_options)_] - [_[`opt_symmetric_key_u`](#opt_symmetric_key_u)_] - [_[`opt_symmetric_key`](#opt_symmetric_key)_] - [_[`output`](#output)_] - [_[`output_len`](#output_len)_] - [_[`data`](#data)_] - [_[`data_len`](#data_len)_] - [_[`raw_tag`](#raw_tag)_] - [_[`raw_tag_len`](#raw_tag_len)_] - [_[`encrypt_params`](#encrypt_params)_] - [_[`decrypt_detached_params`](#decrypt_detached_params)_] - [_[`encrypt_result`](#encrypt_result)_] - [_[`batch_encrypt_results`](#batch_encrypt_results)_] - [_[`encrypt_detached_result`](#encrypt_detached_result)_] - [_[`batch_encrypt_detached_results`](#batch_encrypt_detached_results)_] - [_[`squeeze_params`](#squeeze_params)_] - [_[`squeeze_results`](#squeeze_results)_]
+[**[All](#types)**] - [_[`crypto_errno`](#crypto_errno)_] - [_[`keypair_encoding`](#keypair_encoding)_] - [_[`publickey_encoding`](#publickey_encoding)_] - [_[`secretkey_encoding`](#secretkey_encoding)_] - [_[`signature_encoding`](#signature_encoding)_] - [_[`algorithm_type`](#algorithm_type)_] - [_[`version`](#version)_] - [_[`size`](#size)_] - [_[`timestamp`](#timestamp)_] - [_[`u64`](#u64)_] - [_[`array_output`](#array_output)_] - [_[`options`](#options)_] - [_[`secrets_manager`](#secrets_manager)_] - [_[`keypair`](#keypair)_] - [_[`signature_state`](#signature_state)_] - [_[`signature`](#signature)_] - [_[`publickey`](#publickey)_] - [_[`secretkey`](#secretkey)_] - [_[`signature_verification_state`](#signature_verification_state)_] - [_[`symmetric_state`](#symmetric_state)_] - [_[`symmetric_key`](#symmetric_key)_] - [_[`symmetric_tag`](#symmetric_tag)_] - [_[`opt_options_u`](#opt_options_u)_] - [_[`opt_options`](#opt_options)_] - [_[`opt_symmetric_key_u`](#opt_symmetric_key_u)_] - [_[`opt_symmetric_key`](#opt_symmetric_key)_] - [_[`output`](#output)_] - [_[`output_len`](#output_len)_] - [_[`data`](#data)_] - [_[`data_len`](#data_len)_] - [_[`raw_tag`](#raw_tag)_] - [_[`raw_tag_len`](#raw_tag_len)_] - [_[`crypt_result`](#crypt_result)_] - [_[`batch_crypt_results`](#batch_crypt_results)_] - [_[`encrypt_detached_result`](#encrypt_detached_result)_] - [_[`batch_encrypt_detached_results`](#batch_encrypt_detached_results)_] - [_[`batch_squeeze_results`](#batch_squeeze_results)_] - [_[`squeeze_detached_result`](#squeeze_detached_result)_] - [_[`batch_squeeze_detached_results`](#batch_squeeze_detached_results)_]
 
 ### Functions list:
 
@@ -399,32 +399,20 @@ Alias for `usize`.
 
 ---
 
-### _[`encrypt_params`](#encrypt_params)_
-Tuple, representing (_[`symmetric_state`](#symmetric_state)_, _[`output`](#output)_, _[`output_len`](#output_len)_, _[`data`](#data)_, _[`data_len`](#data_len)_).
-
-
-> A tuple of parameters for an encryption operation.
-
-
----
-
-### _[`decrypt_detached_params`](#decrypt_detached_params)_
-Tuple, representing (_[`symmetric_state`](#symmetric_state)_, _[`output`](#output)_, _[`output_len`](#output_len)_, _[`data`](#data)_, _[`data_len`](#data_len)_, _[`raw_tag`](#raw_tag)_, _[`raw_tag_len`](#raw_tag_len)_).
-
-
-> A tuple of parameters for a detached decryption operation.
-
-
----
-
-### _[`encrypt_result`](#encrypt_result)_
+### _[`crypt_result`](#crypt_result)_
 Tuple, representing (_[`size`](#size)_, _[`crypto_errno`](#crypto_errno)_).
 
 
+> Tuple representing results and size produced by an encrypt/decrypt operation.
+
+
 ---
 
-### _[`batch_encrypt_results`](#batch_encrypt_results)_
-Alias for _[`encrypt_result`](#encrypt_result)_ mutable slice.
+### _[`batch_crypt_results`](#batch_crypt_results)_
+Alias for _[`crypt_result`](#crypt_result)_ mutable slice.
+
+
+> A list of results from the individual encrypt/decrypt operations within a batch operation.
 
 
 ---
@@ -433,22 +421,43 @@ Alias for _[`encrypt_result`](#encrypt_result)_ mutable slice.
 Tuple, representing (_[`symmetric_tag`](#symmetric_tag)_, _[`crypto_errno`](#crypto_errno)_).
 
 
+> Tuple representing results and size produced by a detached encrypt operation.
+
+
 ---
 
 ### _[`batch_encrypt_detached_results`](#batch_encrypt_detached_results)_
 Alias for _[`encrypt_detached_result`](#encrypt_detached_result)_ mutable slice.
 
 
----
-
-### _[`squeeze_params`](#squeeze_params)_
-Tuple, representing (_[`symmetric_state`](#symmetric_state)_, _[`data`](#data)_, _[`data_len`](#data_len)_).
+> A list of results from the individual encrypt/decrypt operations within a batch operation.
 
 
 ---
 
-### _[`squeeze_results`](#squeeze_results)_
+### _[`batch_squeeze_results`](#batch_squeeze_results)_
 Alias for _[`crypto_errno`](#crypto_errno)_ mutable slice.
+
+
+> A list of results from squeeze operation within a batch operation.
+
+
+---
+
+### _[`squeeze_detached_result`](#squeeze_detached_result)_
+Tuple, representing (_[`symmetric_tag`](#symmetric_tag)_, _[`crypto_errno`](#crypto_errno)_).
+
+
+> Tuple representing results and tag and error produced by a detached squeeze operation.
+
+
+---
+
+### _[`batch_squeeze_detached_results`](#batch_squeeze_detached_results)_
+Alias for _[`squeeze_detached_result`](#squeeze_detached_result)_ mutable slice.
+
+
+> A list of results from the individual detached squeeze operations within a batch operation.
 
 
 ---
@@ -460,23 +469,32 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 
 #### Input:
 
-* **`params`**: _[`squeeze_params`](#squeeze_params)_ mutable slice
+* **`batch`**: (_[`symmetric_state`](#symmetric_state)_, _[`data`](#data)_, _[`data_len`](#data_len)_) mutable slice
 
 #### Output:
 
-* _[`squeeze_results`](#squeeze_results)_ mutable pointer
+* _[`batch_squeeze_results`](#batch_squeeze_results)_ mutable pointer
 
-> Batch of operations to squeeze bytes from the state.
+> Batch of operations to squeeze bytes from a batch of states.
 > 
-> - **Hash functions:** this tries to output an `out_len` bytes digest from the absorbed data. The hash function output will be truncated if necessary. If the requested size is too large, the `invalid_length` error code is returned.
-> - **Key derivation functions:** : outputs an arbitrary-long derived key.
-> - **RNGs, DRBGs, stream ciphers:**: outputs arbitrary-long data.
-> - **Stateful hash objects, permutation-based constructions:** squeeze.
+> This is a batch version of the $symmetric_state_squeeze operation.
 > 
-> Other kinds of algorithms may return `invalid_operation` instead.
+> Each entry in the batch corresponds to an individual squeeze operation.
+> The parameters associated with each operation are grouped into a tuple.
 > 
-> For password-stretching functions, the function may return `in_progress`.
-> In that case, the guest should retry with the same parameters until the function completes.
+> The batch operation returns an error code of type $crypto_errno that
+> indicates if the batch was processed or if the batch could not be
+> processed.
+> 
+> Batch processing error codes:
+> - `success`: Batch was processed. The status of each operation is indicated in the results list.
+> - `not_implemented`: Batch functionality is not supported.
+> - `unsupported_feature`: Inconsistent operations within the batch, e.g. not all operations in the batch use the same algorithm.
+> 
+> If the batch was processed, the result is a list of $crypto_errno error
+> codes that represent the status of the operation in the input list at
+> the same list offset.
+> 
 
 
 ---
@@ -490,21 +508,33 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 
 #### Output:
 
-* _[`batch_encrypt_detached_results`](#batch_encrypt_detached_results)_ mutable pointer
+* _[`batch_squeeze_detached_results`](#batch_squeeze_detached_results)_ mutable pointer
 
 > Batch of operations to compute and return a tag for all the data
 > injected into the state so far.
 > 
-> - **MAC functions**: returns a tag authenticating the absorbed data.
-> - **Tuplehash-like constructions:** returns a tag authenticating all the absorbed tuples.
-> - **Password-hashing functions:** returns a standard string containing all the required parameters for password verification.
+> This is a batch version of the $symmetric_state_squeeze_tag operation.
 > 
-> Other kinds of algorithms may return `invalid_operation` instead.
+> Each entry in the batch corresponds to an individual squeeze_tag
+> operation. The parameters associated with each operation are grouped
+> into a tuple.
 > 
-> For password-stretching functions, the function may return `in_progress`.
-> In that case, the guest should retry with the same parameters until the function completes.
+> The batch operation returns an error code of type $crypto_errno that
+> indicates if the batch was processed or if the batch could not be
+> processed.
 > 
-> TODO: Refactor return type to share a more generic common type with encrypt detached results
+> Batch processing error codes:
+> - `success`: Batch was processed. The status of each operation is indicated in the results list.
+> - `not_implemented`: Batch functionality is not supported.
+> - `unsupported_feature`: Inconsistent operations within the batch, e.g. not all operations in the batch use the same algorithm.
+> 
+> If the batch was processed, the result is a list of tuples, with each
+> list entry corresponding to the operation in the input list at the same
+> list offset. Each tuple contains a $crypto_errno error code and a tag.
+> The error code represents the status of the operation and the tag is the
+> tag generated from the squeeze operation. The tag is only valid if the
+> tuple's error code is `success`.
+> 
 
 
 ---
@@ -518,25 +548,32 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 
 #### Output:
 
-* _[`batch_encrypt_results`](#batch_encrypt_results)_ mutable pointer
+* _[`batch_crypt_results`](#batch_crypt_results)_ mutable pointer
 
 > Perform a batch of symmetric encrypt operations.
 > 
-> This is a batch version of the symmetric_state_encrypto operation and
-> is an extension of the wasi_empemeral_crypto_symmetric module.
+> This is a batch version of the symmetric_state_encrypt operation.
 > 
 > Each entry in the batch corresponds to an individual encrypt operation.
 > The parameters associated with each encrypt operation are grouped into a
 > tuple.
 > 
-> If the entire batch could not be processed an error code of type
-> $crypto_errno is returned. If part of the batch was successfully
-> processed and part (one or more) resulted in a failure, each result
-> is a pair of an error code and a size. The size is only valid
-> if the error code indicates success.
+> The batch operation returns an error code of type $crypto_errno that
+> indicates if the batch was processed or if the batch could not be
+> processed.
 > 
-> The size corresponds to the actual size of the ciphertext and the tag
-> in the ouput buffer.
+> Batch processing error codes:
+> - `success`: Batch was processed. The status of each operation is indicated in the results list.
+> - `not_implemented`: Batch functionality is not supported.
+> - `unsupported_feature`: Inconsistent operations within the batch, e.g. not all operations in the batch use the same algorithm.
+> 
+> If the batch was processed, the result is a list of tuples, with each
+> list entry corresponding to the operation in the input list at the same
+> list offset.
+> Each tuple contains a size and a $crypto_errno error code.
+> The error code represents the status of the operation and the size is
+> the actual size of the ciphertext and the tag in the output buffer. The
+> size value is only valid if the tuple's error code is `success`.
 > 
 > Example usage:
 > 
@@ -569,6 +606,46 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`batch_encrypt_detached_results`](#batch_encrypt_detached_results)_ mutable pointer
 
 > Perform a batch of symmetric encrypt operations with detached tags.
+> 
+> This is a batch version of the symmetric_state_encrypt_detached
+> operation.
+> 
+> Each entry in the batch corresponds to an individual encrypt operation.
+> The parameters associated with each encrypt operation are grouped into a
+> tuple.
+> 
+> The batch operation returns an error code of type $crypto_errno that
+> indicates if the batch was processed or if the batch could not be
+> processed.
+> 
+> Batch processing error codes:
+> - `success`: Batch was processed. The status of each operation is indicated in the results list.
+> - `not_implemented`: Batch functionality is not supported.
+> - `unsupported_feature`: Inconsistent operations within the batch, e.g. not all operations in the batch use the same algorithm.
+> 
+> If the batch was processed, the result is a list of tuples, with each
+> list entry corresponding to the operation in the input list at the same
+> list offset.
+> Each tuple contains a tag and a $crypto_errno error code.
+> The error code represents the status of the operation and the tag is
+> the tag generated by the operation. The tag is only valid if the tuple's
+> error code is `success`.
+> 
+> Example usage:
+> 
+> ```rust
+> let mut batch = Vec::new();
+> 
+> let state_handle = ctx.symmetric_state_open("AES-256-GCM", Some(key_handle1), Some(options_handle1))?;
+> let mut ciphertext = vec![0u8; message.len() + ctx.symmetric_state_max_tag_len(state_handle)?];
+> batch.push((batch, state_handle, ciphertext, ciphertext.len(), message, message.len()));
+> 
+> let state_handle = ctx.symmetric_state_open("AES-256-GCM", Some(key_handle2), Some(options_handle2))?;
+> let mut ciphertext = vec![0u8; message2.len() + ctx.symmetric_state_max_tag_len(state_handle)?];
+> batch.push((batch, state_handle, ciphertext, ciphertext.len(), message2, message2.len()));
+> 
+> let results = ctx.batch_symmetric_state_encrypt_detached(batch)?;
+> ```
 
 
 ---
@@ -582,9 +659,33 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 
 #### Output:
 
-* _[`batch_encrypt_results`](#batch_encrypt_results)_ mutable pointer
+* _[`batch_crypt_results`](#batch_crypt_results)_ mutable pointer
 
 > Perform a batch of symmetric decrypt operations.
+> 
+> This is a batch version of the symmetric_state_decrypt operation.
+> 
+> Each entry in the batch corresponds to an individual decrypt operation.
+> The parameters associated with each decrypt operation are grouped into a
+> tuple.
+> 
+> The batch operation returns an error code of type $crypto_errno that
+> indicates if the batch was processed or if the batch could not be
+> processed.
+> 
+> Batch processing error codes:
+> - `success`: Batch was processed. The status of each operation is indicated in the results list.
+> - `not_implemented`: Batch functionality is not supported.
+> - `unsupported_feature`: Inconsistent operations within the batch, e.g. not all operations in the batch use the same algorithm.
+> 
+> If the batch was processed, the result is a list of tuples, with each
+> list entry corresponding to the operation in the input list at the same
+> list offset.
+> Each tuple contains a size and a $crypto_errno error code.
+> The error code represents the status of the operation and the size is
+> the actual size of the decrypted data in the output buffer. The size
+> value is only valid if the tuple's error code is `success`.
+> 
 
 
 ---
@@ -598,12 +699,33 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 
 #### Output:
 
-* _[`batch_encrypt_results`](#batch_encrypt_results)_ mutable pointer
+* _[`batch_crypt_results`](#batch_crypt_results)_ mutable pointer
 
 > Perform a batch of symmetric decrypt operations with detached tags.
 > 
-> TODO: Replace the encrypt_params type with something more generic that
-> that works for both encrypt and decrypt.
+> This is a batch version of the symmetric_state_decrypt_detached operation.
+> 
+> Each entry in the batch corresponds to an individual decrypt operation.
+> The parameters associated with each decrypt operation are grouped into a
+> tuple.
+> 
+> The batch operation returns an error code of type $crypto_errno that
+> indicates if the batch was processed or if the batch could not be
+> processed.
+> 
+> Batch processing error codes:
+> - `success`: Batch was processed. The status of each operation is indicated in the results list.
+> - `not_implemented`: Batch functionality is not supported.
+> - `unsupported_feature`: Inconsistent operations within the batch, e.g. not all operations in the batch use the same algorithm.
+> 
+> If the batch was processed, the result is a list of tuples, with each
+> list entry corresponding to the operation in the input list at the same
+> list offset.
+> Each tuple contains a size and a $crypto_errno error code.
+> The error code represents the status of the operation and the size is
+> the actual size of the decrypted data in the output buffer. The size
+> value is only valid if the tuple's error code is `success`.
+> 
 
 
 ---

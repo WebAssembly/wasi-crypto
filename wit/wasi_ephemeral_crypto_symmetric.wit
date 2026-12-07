@@ -305,7 +305,9 @@ interface wasi-ephemeral-crypto-symmetric {
 
   /// Squeeze bytes from the state.
   ///
-  /// - **Hash functions:** this tries to output an `out_len` bytes digest from the absorbed data. The hash function output will be truncated if necessary. If the requested size is too large, the `invalid_len` error code is returned.
+  /// `out-len` is the number of bytes to squeeze.
+  ///
+  /// - **Hash functions:** this tries to output an `out-len` bytes digest from the absorbed data. The hash function output will be truncated if necessary. If the requested size is too large, the `invalid_length` error code is returned.
   /// - **Key derivation functions:** : outputs an arbitrary-long derived key.
   /// - **RNGs, DRBGs, stream ciphers:**: outputs arbitrary-long data.
   /// - **Stateful hash objects, permutation-based constructions:** squeeze.
@@ -314,7 +316,7 @@ interface wasi-ephemeral-crypto-symmetric {
   ///
   /// For password-stretching functions, the function may return `in_progress`.
   /// In that case, the guest should retry with the same parameters until the function completes.
-  symmetric-state-squeeze: func(state: borrow<symmetric-state>) -> result<list<u8>, crypto-errno>;
+  symmetric-state-squeeze: func(state: borrow<symmetric-state>, out-len: size) -> result<list<u8>, crypto-errno>;
 
   /// Compute and return a tag for all the data injected into the state so far.
   ///

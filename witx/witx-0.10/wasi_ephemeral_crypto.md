@@ -2032,7 +2032,7 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 > Example usage:
 >
 > ```rust
-> let signature_handle = ctx.signature_import("ECDSA_P256_SHA256", SignatureEncoding::DER, encoded)?;
+> let signature_handle = ctx.signature_import("ECDSA_P256_SHA256", encoded, SignatureEncoding::Der)?;
 > ```
 
 
@@ -2141,6 +2141,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 > Compute a signature for all the data collected up to that point.
 >
 > The function can be called multiple times for incremental signing.
+>
+> Signatures may be randomized: signing the same data twice doesn't necessarily return the same signature.
+> The function returns `rng_error` if random bytes are needed and the host cannot get them.
 
 
 ---

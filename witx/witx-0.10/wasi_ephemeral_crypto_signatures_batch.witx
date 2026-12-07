@@ -33,10 +33,13 @@
     ;;;  - `not_implemented`: Batch functionality is not supported.
     ;;;  - `unsupported_feature`: Inconsistent operations within the batch, e.g. not all operations in the batch use the same algorithm.
     ;;;
-    ;;; If the batch was processed, the result of each operation in the batch
-    ;;; is a pair of a $crypto_errno error code and a signature. The error code
-    ;;; indicates if that operation succeeded or failed. The signature is only
-    ;;; valid if the error code indicates success.
+    ;;; If the batch was processed, there is one result for every state, in the
+    ;;; same order. Each of them is a pair of a signature and a $crypto_errno
+    ;;; error code. The error code indicates if that operation succeeded or
+    ;;; failed. The signature is only valid if the error code indicates success.
+    ;;;
+    ;;; Every valid signature is a new handle, to be closed with signature_close()
+    ;;; once it is not needed any more.
     ;;;
     ;;; Example usage:
     ;;;
@@ -55,10 +58,14 @@
     ;;; signature_state_update(state_handle, b"message part 2")?;
     ;;; state_handles.push(state_handle);
     ;;;
-    ;;; let sig_handles = batch_signature_state_sign(state_handles)?;
+    ;;; let results = batch_signature_state_sign(state_handles)?;
     ;;;
-    ;;; let raw_sig1 = signature_export(sig_handle[0], SignatureEncoding::Raw)?;
-    ;;; let raw_sig2 = signature_export(sig_handle[1], SignatureEncoding::Raw)?;
+    ;;; for (sig_handle, errno) in results {
+    ;;;     if errno == CryptoErrno::Success {
+    ;;;         let raw_sig = signature_export(sig_handle, SignatureEncoding::Raw)?;
+    ;;;         signature_close(sig_handle)?;
+    ;;;     }
+    ;;; }
     ;;; ```
     (@interface func (export "batch_signature_state_sign")
         (param $states (list $signature_state))
@@ -67,7 +74,7 @@
 
     ;;; Verify a batch of signatures.
     ;;;
-    ;;; This is a batch version of the signature_state_verify operation and is
+    ;;; This is a batch version of the signature_verification_state_verify operation and is
     ;;; an extension of the wasi_ephemeral_crypto_signatures module.
     ;;;
     ;;; The batch operation returns an error code of type $crypto_errno that
@@ -86,21 +93,21 @@
     ;;; Example usage:
     ;;;
     ;;; ```rust
-    ;;; let kp_handle = keypair_import(AlgorithmType::Signatures, "Ed25519", encoded, KeypairEncoding::Raw)?;
+    ;;; let pk_handle = publickey_import(AlgorithmType::Signatures, "Ed25519", encoded, PublicKeyEncoding::Raw)?;
     ;;;
     ;;; let mut batch = Vec::new();
     ;;;
-    ;;; let state_handle = signature_verification_state_open(kp_handle)?;
+    ;;; let state_handle = signature_verification_state_open(pk_handle)?;
     ;;; signature_verification_state_update(state_handle, b"message part 1")?;
     ;;; signature_verification_state_update(state_handle, b"message part 2")?;
-    ;;; state_handles.push((state_handle, signature1));
+    ;;; batch.push((state_handle, signature1));
     ;;;
-    ;;; let state_handle = signature_verification_state_open(kp_handle)?;
+    ;;; let state_handle = signature_verification_state_open(pk_handle)?;
     ;;; signature_verification_state_update(state_handle, b"message part 1")?;
     ;;; signature_verification_state_update(state_handle, b"message part 2")?;
-    ;;; state_handles.push((state_handle, signature2));
+    ;;; batch.push((state_handle, signature2));
     ;;;
-    ;;; let results = batch_signature_state_verify(state_handles)?;
+    ;;; let results = batch_signature_state_verify(batch)?;
     ;;; ```
     (@interface func (export "batch_signature_state_verify")
         (param $states (list $signature_verification_input))

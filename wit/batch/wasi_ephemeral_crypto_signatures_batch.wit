@@ -42,12 +42,12 @@ interface wasi-ephemeral-crypto-signatures-batch {
   ///
   /// let mut state_handles = Vec::new();
   ///
-  /// let state_handle = signature_state_open(kp_handle)?;
+  /// let state_handle = signature_state_open(kp_handle, None)?;
   /// signature_state_update(state_handle, b"message part 1")?;
   /// signature_state_update(state_handle, b"message part 2")?;
   /// state_handles.push(state_handle);
   ///
-  /// let state_handle = signature_state_open(kp_handle)?;
+  /// let state_handle = signature_state_open(kp_handle, None)?;
   /// signature_state_update(state_handle, b"message part 1")?;
   /// signature_state_update(state_handle, b"message part 2")?;
   /// state_handles.push(state_handle);
@@ -84,12 +84,12 @@ interface wasi-ephemeral-crypto-signatures-batch {
   ///
   /// let mut batch = Vec::new();
   ///
-  /// let state_handle = signature_verification_state_open(kp_handle)?;
+  /// let state_handle = signature_verification_state_open(kp_handle, None)?;
   /// signature_verification_state_update(state_handle, b"message part 1")?;
   /// signature_verification_state_update(state_handle, b"message part 2")?;
   /// state_handles.push((state_handle, signature1));
   ///
-  /// let state_handle = signature_verification_state_open(kp_handle)?;
+  /// let state_handle = signature_verification_state_open(kp_handle, None)?;
   /// signature_verification_state_update(state_handle, b"message part 1")?;
   /// signature_verification_state_update(state_handle, b"message part 2")?;
   /// state_handles.push((state_handle, signature2));

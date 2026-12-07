@@ -133,7 +133,7 @@ Predefined constants for _[`version`](#version)_:
 * **`all`** = `0xff00000000000002`
 
 > Version of a managed key.
-> 
+>
 > A version can be an arbitrary `u64` integer, with the exception of some reserved values.
 
 
@@ -171,12 +171,12 @@ Alias for `handle`.
 
 
 > Handle for functions returning output whose size may be large or not known in advance.
-> 
+>
 > An `array_output` object contains a host-allocated byte array.
-> 
+>
 > A guest can get the size of that array after a function returns in order to then allocate a buffer of the correct size.
 > In addition, the content of such an object can be consumed by a guest in a streaming fashion.
-> 
+>
 > An `array_output` handle is automatically closed after its full content has been consumed.
 
 
@@ -187,9 +187,9 @@ Alias for `handle`.
 
 
 > A set of options.
-> 
+>
 > This type is used to set non-default parameters.
-> 
+>
 > The exact set of allowed options depends on the algorithm being used.
 
 
@@ -200,7 +200,7 @@ Alias for `handle`.
 
 
 > A handle to the optional secrets management facilities offered by a host.
-> 
+>
 > This is used to generate, retrieve and invalidate managed keys.
 
 
@@ -220,9 +220,9 @@ Alias for `handle`.
 
 
 > A state to absorb data to be signed.
-> 
+>
 > After a signature has been computed or verified, the state remains valid for further operations.
-> 
+>
 > A subsequent signature would sign all the data accumulated since the creation of the state object.
 
 
@@ -269,7 +269,7 @@ Alias for `handle`.
 
 
 > A state to perform symmetric operations.
-> 
+>
 > The state is not reset nor invalidated after an operation has been performed.
 > Incremental updates and sessions are thus supported.
 
@@ -281,9 +281,9 @@ Alias for `handle`.
 
 
 > A symmetric key.
-> 
+>
 > The key can be imported from raw bytes, or can be a reference to a managed key.
-> 
+>
 > If it was imported, the host will wipe it from memory as soon as the handle is closed.
 
 
@@ -294,13 +294,13 @@ Alias for `handle`.
 
 
 > An authentication tag.
-> 
+>
 > This is an object returned by functions computing authentication tags.
-> 
+>
 > A tag can be compared against another tag (directly supplied as raw bytes) in constant time with the `symmetric_tag_verify()` function.
-> 
+>
 > This object type can't be directly created from raw bytes. They are only returned by functions computing MACs.
-> 
+>
 > The host is responsible for securely wiping them from memory on close.
 
 
@@ -325,7 +325,7 @@ Tagged union with tag type: `u8` and the following possibilities:
 * **`none`**: _(empty)_
 
 > An optional options set.
-> 
+>
 > This union simulates an `Option\<Options\>` type to make the `options` parameter of some functions optional.
 
 
@@ -350,7 +350,7 @@ Tagged union with tag type: `u8` and the following possibilities:
 * **`none`**: _(empty)_
 
 > An optional symmetric key.
-> 
+>
 > This union simulates an `Option\<SymmetricKey\>` type to make the `symmetric_key` parameter of some functions optional.
 
 
@@ -370,9 +370,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`options`](#options)_ mutable pointer
 
 > Create a new object to set non-default options.
-> 
+>
 > Example usage:
-> 
+>
 > ```rust
 > let options_handle = options_open(AlgorithmType::Symmetric)?;
 > options_set(options_handle, "context", context)?;
@@ -394,7 +394,7 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Destroy an options object.
-> 
+>
 > Objects are reference counted. It is safe to close an object immediately after the last function needing it is called.
 
 
@@ -413,9 +413,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Set or update an option.
-> 
+>
 > This is used to set algorithm-specific parameters, but also to provide credentials for the secrets management facilities, if required.
-> 
+>
 > This function may return `unsupported_option` if an option that doesn't exist for any implemented algorithms is specified.
 
 
@@ -433,9 +433,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Set or update an integer option.
-> 
+>
 > This is used to set algorithm-specific parameters.
-> 
+>
 > This function may return `unsupported_option` if an option that doesn't exist for any implemented algorithms is specified.
 
 
@@ -454,9 +454,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Set or update a guest-allocated memory that the host can use or return data into.
-> 
+>
 > This is for example used to set the scratch buffer required by memory-hard functions.
-> 
+>
 > This function may return `unsupported_option` if an option that doesn't exist for any implemented algorithms is specified.
 
 
@@ -474,7 +474,7 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`size`](#size)_ mutable pointer
 
 > Return the length of an `array_output` object.
-> 
+>
 > This allows a guest to allocate a buffer of the correct size in order to copy the output of a function returning this object type.
 
 
@@ -494,15 +494,15 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`size`](#size)_ mutable pointer
 
 > Copy the content of an `array_output` object into an application-allocated buffer.
-> 
+>
 > Multiple calls to that function can be made in order to consume the data in a streaming fashion, if necessary.
-> 
+>
 > The function returns the number of bytes that were actually copied. `0` means that the end of the stream has been reached. The total size always matches the output of `array_output_len()`.
-> 
+>
 > The handle is automatically closed after all the data has been consumed.
-> 
+>
 > Example usage:
-> 
+>
 > ```rust
 > let len = array_output_len(output_handle)?;
 > let mut out = vec![0u8; len];
@@ -525,9 +525,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 
 > __(optional)__
 > Create a context to use a secrets manager.
-> 
+>
 > The set of required and supported options is defined by the host.
-> 
+>
 > The function returns the `unsupported_feature` error code if secrets management facilities are not supported by the host.
 > This is also an optional import, meaning that the function may not even exist.
 
@@ -545,7 +545,7 @@ This function has no output.
 
 > __(optional)__
 > Destroy a secrets manager context.
-> 
+>
 > The function returns the `unsupported_feature` error code if secrets management facilities are not supported by the host.
 > This is also an optional import, meaning that the function may not even exist.
 
@@ -566,13 +566,13 @@ This function has no output.
 
 > __(optional)__
 > Invalidate a managed key or key pair given an identifier and a version.
-> 
+>
 > This asks the secrets manager to delete or revoke a stored key, a specific version of a key.
-> 
+>
 > `key_version` can be set to a version number, to `version.latest` to invalidate the current version, or to `version.all` to invalidate all versions of a key.
-> 
+>
 > The function returns `unsupported_feature` if this operation is not supported by the host, and `not_found` if the identifier and version don't match any existing key.
-> 
+>
 > This is an optional import, meaning that the function may not even exist.
 
 
@@ -609,20 +609,20 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`keypair`](#keypair)_ mutable pointer
 
 > Generate a new key pair.
-> 
+>
 > Internally, a key pair stores the supplied algorithm and optional parameters.
-> 
+>
 > Trying to use that key pair with different parameters will throw an `invalid_key` error.
-> 
+>
 > This function may return `$crypto_errno.unsupported_feature` if key generation is not supported by the host for the chosen algorithm.
-> 
+>
 > The function may also return `unsupported_algorithm` if the algorithm is not supported by the host.
-> 
+>
 > Finally, if generating that type of key pair is an expensive operation, the function may return `in_progress`.
 > In that case, the guest should retry with the same parameters until the function completes.
-> 
+>
 > Example usage:
-> 
+>
 > ```rust
 > let kp_handle = ctx.keypair_generate(AlgorithmType::Signatures, "RSA_PKCS1_2048_SHA256", None)?;
 > ```
@@ -646,15 +646,15 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`keypair`](#keypair)_ mutable pointer
 
 > Import a key pair.
-> 
+>
 > This function creates a `keypair` object from existing material.
-> 
+>
 > It may return `unsupported_algorithm` if the encoding scheme is not supported, or `invalid_key` if the key cannot be decoded.
-> 
+>
 > The function may also return `unsupported_algorithm` if the algorithm is not supported by the host.
-> 
+>
 > Example usage:
-> 
+>
 > ```rust
 > let kp_handle = ctx.keypair_import(AlgorithmType::Signatures, "RSA_PKCS1_2048_SHA256", KeypairEncoding::PKCS8)?;
 > ```
@@ -678,16 +678,16 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 
 > __(optional)__
 > Generate a new managed key pair.
-> 
+>
 > The key pair is generated and stored by the secrets management facilities.
-> 
+>
 > It may be used through its identifier, but the host may not allow it to be exported.
-> 
+>
 > The function returns the `unsupported_feature` error code if secrets management facilities are not supported by the host,
 > or `unsupported_algorithm` if a key cannot be created for the chosen algorithm.
-> 
+>
 > The function may also return `unsupported_algorithm` if the algorithm is not supported by the host.
-> 
+>
 > This is also an optional import, meaning that the function may not even exist.
 
 
@@ -707,10 +707,10 @@ This function has no output.
 
 > __(optional)__
 > Store a key pair into the secrets manager.
-> 
+>
 > On success, the function stores the key pair identifier into `$kp_id`,
 > into which up to `$kp_id_max_len` can be written.
-> 
+>
 > The function returns `overflow` if the supplied buffer is too small.
 
 
@@ -731,24 +731,24 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 
 > __(optional)__
 > Replace a managed key pair.
-> 
+>
 > This function creates a new version of a managed key pair, by replacing `$kp_old` with `$kp_new`.
-> 
+>
 > It does several things:
-> 
+>
 > - The key identifier for `$kp_new` is set to the one of `$kp_old`.
 > - A new, unique version identifier is assigned to `$kp_new`. This version will be equivalent to using `$version_latest` until the key is replaced.
 > - The `$kp_old` handle is closed.
-> 
+>
 > Both keys must share the same algorithm and have compatible parameters. If this is not the case, `incompatible_keys` is returned.
-> 
+>
 > The function may also return the `unsupported_feature` error code if secrets management facilities are not supported by the host,
 > or if keys cannot be rotated.
-> 
+>
 > Finally, `prohibited_operation` can be returned if `$kp_new` wasn't created by the secrets manager, and the secrets manager prohibits imported keys.
-> 
+>
 > If the operation succeeded, the new version is returned.
-> 
+>
 > This is an optional import, meaning that the function may not even exist.
 
 
@@ -770,9 +770,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 
 > __(optional)__
 > Return the key pair identifier and version of a managed key pair.
-> 
+>
 > If the key pair is not managed, `unsupported_feature` is returned instead.
-> 
+>
 > This is an optional import, meaning that the function may not even exist.
 
 
@@ -794,11 +794,11 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 
 > __(optional)__
 > Return a managed key pair from a key identifier.
-> 
+>
 > `kp_version` can be set to `version_latest` to retrieve the most recent version of a key pair.
-> 
+>
 > If no key pair matching the provided information is found, `not_found` is returned instead.
-> 
+>
 > This is an optional import, meaning that the function may not even exist.
 
 
@@ -834,7 +834,7 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`array_output`](#array_output)_ mutable pointer
 
 > Export a key pair as the given encoding format.
-> 
+>
 > May return `prohibited_operation` if this operation is denied or `unsupported_encoding` if the encoding is not supported.
 
 
@@ -882,9 +882,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Destroy a key pair.
-> 
+>
 > The host will automatically wipe traces of the secret key from memory.
-> 
+>
 > If this is a managed key, the key will not be removed from persistent storage, and can be reconstructed later using the key identifier.
 
 
@@ -906,15 +906,15 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`publickey`](#publickey)_ mutable pointer
 
 > Import a public key.
-> 
+>
 > The function may return `unsupported_encoding` if importing from the given format is not implemented or incompatible with the key type.
-> 
+>
 > It may also return `invalid_key` if the key doesn't appear to match the supplied algorithm.
-> 
+>
 > Finally, the function may return `unsupported_algorithm` if the algorithm is not supported by the host.
-> 
+>
 > Example usage:
-> 
+>
 > ```rust
 > let pk_handle = ctx.publickey_import(AlgorithmType::Signatures, encoded, PublicKeyEncoding::Sec)?;
 > ```
@@ -935,7 +935,7 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`array_output`](#array_output)_ mutable pointer
 
 > Export a public key as the given encoding format.
-> 
+>
 > May return `unsupported_encoding` if the encoding is not supported.
 
 
@@ -951,9 +951,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Check that a public key is valid and in canonical form.
-> 
+>
 > This function may perform stricter checks than those made during importation at the expense of additional CPU cycles.
-> 
+>
 > The function returns `invalid_key` if the public key didn't pass the checks.
 
 
@@ -985,7 +985,7 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Destroy a public key.
-> 
+>
 > Objects are reference counted. It is safe to close an object immediately after the last function needing it is called.
 
 
@@ -1007,15 +1007,15 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`secretkey`](#secretkey)_ mutable pointer
 
 > Import a secret key.
-> 
+>
 > The function may return `unsupported_encoding` if importing from the given format is not implemented or incompatible with the key type.
-> 
+>
 > It may also return `invalid_key` if the key doesn't appear to match the supplied algorithm.
-> 
+>
 > Finally, the function may return `unsupported_algorithm` if the algorithm is not supported by the host.
-> 
+>
 > Example usage:
-> 
+>
 > ```rust
 > let sk_handle = ctx.secretkey_import(AlgorithmType::KX, encoded, SecretKeyEncoding::Raw)?;
 > ```
@@ -1036,7 +1036,7 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`array_output`](#array_output)_ mutable pointer
 
 > Export a secret key as the given encoding format.
-> 
+>
 > May return `unsupported_encoding` if the encoding is not supported.
 
 
@@ -1052,7 +1052,7 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Destroy a secret key.
-> 
+>
 > Objects are reference counted. It is safe to close an object immediately after the last function needing it is called.
 
 
@@ -1088,9 +1088,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`symmetric_key`](#symmetric_key)_ mutable pointer
 
 > Generate a new symmetric key for a given algorithm.
-> 
+>
 > `options` can be `None` to use the default parameters, or an algorithm-specific set of parameters to override.
-> 
+>
 > This function may return `unsupported_feature` if key generation is not supported by the host for the chosen algorithm, or `unsupported_algorithm` if the algorithm is not supported by the host.
 
 
@@ -1110,9 +1110,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`symmetric_key`](#symmetric_key)_ mutable pointer
 
 > Create a symmetric key from raw material.
-> 
+>
 > The algorithm is internally stored along with the key, and trying to use the key with an operation expecting a different algorithm will return `invalid_key`.
-> 
+>
 > The function may also return `unsupported_algorithm` if the algorithm is not supported by the host.
 
 
@@ -1130,9 +1130,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`array_output`](#array_output)_ mutable pointer
 
 > Export a symmetric key as raw material.
-> 
+>
 > This is mainly useful to export a managed key.
-> 
+>
 > May return `prohibited_operation` if this operation is denied.
 
 
@@ -1148,7 +1148,7 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Destroy a symmetric key.
-> 
+>
 > Objects are reference counted. It is safe to close an object immediately after the last function needing it is called.
 
 
@@ -1169,16 +1169,16 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 
 > __(optional)__
 > Generate a new managed symmetric key.
-> 
+>
 > The key is generated and stored by the secrets management facilities.
-> 
+>
 > It may be used through its identifier, but the host may not allow it to be exported.
-> 
+>
 > The function returns the `unsupported_feature` error code if secrets management facilities are not supported by the host,
 > or `unsupported_algorithm` if a key cannot be created for the chosen algorithm.
-> 
+>
 > The function may also return `unsupported_algorithm` if the algorithm is not supported by the host.
-> 
+>
 > This is also an optional import, meaning that the function may not even exist.
 
 
@@ -1198,10 +1198,10 @@ This function has no output.
 
 > __(optional)__
 > Store a symmetric key into the secrets manager.
-> 
+>
 > On success, the function stores the key identifier into `$symmetric_key_id`,
 > into which up to `$symmetric_key_id_max_len` can be written.
-> 
+>
 > The function returns `overflow` if the supplied buffer is too small.
 
 
@@ -1222,24 +1222,24 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 
 > __(optional)__
 > Replace a managed symmetric key.
-> 
+>
 > This function creates a new version of a managed symmetric key, by replacing `$symmetric_key_old` with `$symmetric_key_new`.
-> 
+>
 > It does several things:
-> 
+>
 > - The key identifier for `$symmetric_key_new` is set to the one of `$symmetric_key_old`.
 > - A new, unique version identifier is assigned to `$symmetric_key_new`. This version will be equivalent to using `$version_latest` until the key is replaced.
 > - The `$symmetric_key_old` handle is closed.
-> 
+>
 > Both keys must share the same algorithm and have compatible parameters. If this is not the case, `incompatible_keys` is returned.
-> 
+>
 > The function may also return the `unsupported_feature` error code if secrets management facilities are not supported by the host,
 > or if keys cannot be rotated.
-> 
+>
 > Finally, `prohibited_operation` can be returned if `$symmetric_key_new` wasn't created by the secrets manager, and the secrets manager prohibits imported keys.
-> 
+>
 > If the operation succeeded, the new version is returned.
-> 
+>
 > This is an optional import, meaning that the function may not even exist.
 
 
@@ -1261,9 +1261,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 
 > __(optional)__
 > Return the key identifier and version of a managed symmetric key.
-> 
+>
 > If the key is not managed, `unsupported_feature` is returned instead.
-> 
+>
 > This is an optional import, meaning that the function may not even exist.
 
 
@@ -1285,11 +1285,11 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 
 > __(optional)__
 > Return a managed symmetric key from a key identifier.
-> 
+>
 > `symmetric_key_version` can be set to `version_latest` to retrieve the most recent version of a symmetric key.
-> 
+>
 > If no key matching the provided information is found, `not_found` is returned instead.
-> 
+>
 > This is an optional import, meaning that the function may not even exist.
 
 
@@ -1309,39 +1309,39 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`symmetric_state`](#symmetric_state)_ mutable pointer
 
 > Create a new state to absorb and produce data using symmetric operations.
-> 
+>
 > The state remains valid after every operation in order to support incremental updates.
-> 
+>
 > The function has two optional parameters: a key and an options set.
-> 
+>
 > It will fail with a `key_not_supported` error code if a key was provided but the chosen algorithm doesn't natively support keying.
-> 
+>
 > On the other hand, if a key is required, but was not provided, a `key_required` error will be thrown.
-> 
+>
 > Some algorithms may require additional parameters. They have to be supplied as an options set:
-> 
+>
 > ```rust
 > let options_handle = ctx.options_open()?;
 > ctx.options_set("context", b"My application")?;
 > ctx.options_set_u64("fanout", 16)?;
 > let state_handle = ctx.symmetric_state_open("BLAKE2b-512", None, Some(options_handle))?;
 > ```
-> 
+>
 > If some parameters are mandatory but were not set, the `parameters_missing` error code will be returned.
-> 
+>
 > A notable exception is the `nonce` parameter, that is common to most AEAD constructions.
-> 
+>
 > If a nonce is required but was not supplied:
-> 
+>
 > - If it is safe to do so, the host will automatically generate a nonce. This is true for nonces that are large enough to be randomly generated, or if the host is able to maintain a global counter.
 > - If not, the function will fail and return the dedicated `nonce_required` error code.
-> 
+>
 > A nonce that was automatically generated can be retrieved after the function returns with `symmetric_state_options_get(state_handle, "nonce")`.
-> 
+>
 > **Sample usage patterns:**
-> 
+>
 > - **Hashing**
-> 
+>
 > ```rust
 > let mut out = [0u8; 64];
 > let state_handle = ctx.symmetric_state_open("SHAKE-128", None, None)?;
@@ -1349,9 +1349,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 > ctx.symmetric_state_absorb(state_handle, b"more_data")?;
 > ctx.symmetric_state_squeeze(state_handle, &mut out)?;
 > ```
-> 
+>
 > - **MAC**
-> 
+>
 > ```rust
 > let mut raw_tag = [0u8; 64];
 > let key_handle = ctx.symmetric_key_import("HMAC/SHA-512", b"key")?;
@@ -1361,9 +1361,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 > let computed_tag_handle = ctx.symmetric_state_squeeze_tag(state_handle)?;
 > ctx.symmetric_tag_pull(computed_tag_handle, &mut raw_tag)?;
 > ```
-> 
+>
 > Verification:
-> 
+>
 > ```rust
 > let state_handle = ctx.symmetric_state_open("HMAC/SHA-512", Some(key_handle), None)?;
 > ctx.symmetric_state_absorb(state_handle, b"data")?;
@@ -1371,9 +1371,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 > let computed_tag_handle = ctx.symmetric_state_squeeze_tag(state_handle)?;
 > ctx.symmetric_tag_verify(computed_tag_handle, expected_raw_tag)?;
 > ```
-> 
+>
 > - **Tuple hashing**
-> 
+>
 > ```rust
 > let mut out = [0u8; 64];
 > let state_handle = ctx.symmetric_state_open("TupleHashXOF256", None, None)?;
@@ -1383,11 +1383,11 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 > ctx.symmetric_state_squeeze(state_handle, &mut out)?;
 > ```
 > Unlike MACs and regular hash functions, inputs are domain separated instead of being concatenated.
-> 
+>
 > - **Key derivation using extract-and-expand**
-> 
+>
 > Extract:
-> 
+>
 > ```rust
 > let mut prk = vec![0u8; 64];
 > let key_handle = ctx.symmetric_key_import("HKDF-EXTRACT/SHA-512", b"key")?;
@@ -1395,18 +1395,18 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 > ctx.symmetric_state_absorb(state_handle, b"salt")?;
 > let prk_handle = ctx.symmetric_state_squeeze_key(state_handle, "HKDF-EXPAND/SHA-512")?;
 > ```
-> 
+>
 > Expand:
-> 
+>
 > ```rust
 > let mut subkey = vec![0u8; 32];
 > let state_handle = ctx.symmetric_state_open("HKDF-EXPAND/SHA-512", Some(prk_handle), None)?;
 > ctx.symmetric_state_absorb(state_handle, b"info")?;
 > ctx.symmetric_state_squeeze(state_handle, &mut subkey)?;
 > ```
-> 
+>
 > - **Key derivation using a XOF**
-> 
+>
 > ```rust
 > let mut subkey1 = vec![0u8; 32];
 > let mut subkey2 = vec![0u8; 32];
@@ -1416,57 +1416,57 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 > ctx.symmetric_state_squeeze(state_handle, &mut subkey1)?;
 > ctx.symmetric_state_squeeze(state_handle, &mut subkey2)?;
 > ```
-> 
+>
 > - **Password hashing**
-> 
+>
 > ```rust
 > let mut memory = vec![0u8; 1_000_000_000];
 > let options_handle = ctx.options_open(AlgorithmType::Symmetric)?;
 > ctx.options_set_guest_buffer(options_handle, "memory", &mut memory)?;
 > ctx.options_set_u64(options_handle, "opslimit", 5)?;
 > ctx.options_set_u64(options_handle, "parallelism", 8)?;
-> 
+>
 > let state_handle = ctx.symmetric_state_open("ARGON2-ID-13", None, Some(options_handle))?;
 > ctx.symmetric_state_absorb(state_handle, b"password")?;
-> 
+>
 > let pw_str_handle = ctx.symmetric_state_squeeze_tag(state_handle)?;
 > let mut pw_str = vec![0u8; ctx.symmetric_tag_len(pw_str_handle)?];
 > ctx.symmetric_tag_pull(pw_str_handle, &mut pw_str)?;
 > ```
-> 
+>
 > - **AEAD encryption with an explicit nonce**
-> 
+>
 > ```rust
 > let key_handle = ctx.symmetric_key_generate("AES-256-GCM", None)?;
 > let message = b"test";
-> 
+>
 > let options_handle = ctx.options_open(AlgorithmType::Symmetric)?;
 > ctx.options_set(options_handle, "nonce", nonce)?;
-> 
+>
 > let state_handle = ctx.symmetric_state_open("AES-256-GCM", Some(key_handle), Some(options_handle))?;
 > let mut ciphertext = vec![0u8; message.len() + ctx.symmetric_state_max_tag_len(state_handle)?];
 > ctx.symmetric_state_absorb(state_handle, "additional data")?;
 > ctx.symmetric_state_encrypt(state_handle, &mut ciphertext, message)?;
 > ```
-> 
+>
 > - **AEAD encryption with automatic nonce generation**
-> 
+>
 > ```rust
 > let key_handle = ctx.symmetric_key_generate("AES-256-GCM-SIV", None)?;
 > let message = b"test";
 > let mut nonce = [0u8; 24];
-> 
+>
 > let state_handle = ctx.symmetric_state_open("AES-256-GCM-SIV", Some(key_handle), None)?;
-> 
+>
 > let nonce = ctx.symmetric_state_options_get(state_handle, "nonce")?;
-> 
+>
 > let mut ciphertext = vec![0u8; message.len() + ctx.symmetric_state_max_tag_len(state_handle)?];
 > ctx.symmetric_state_absorb(state_handle, "additional data")?;
 > ctx.symmetric_state_encrypt(state_handle, &mut ciphertext, message)?;
 > ```
-> 
+>
 > - **Session authenticated modes**
-> 
+>
 > ```rust
 > let mut out = [0u8; 16];
 > let mut out2 = [0u8; 16];
@@ -1502,11 +1502,11 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`size`](#size)_ mutable pointer
 
 > Retrieve a parameter from the current state.
-> 
+>
 > In particular, `symmetric_state_options_get("nonce")` can be used to get a nonce that was automatically generated.
-> 
+>
 > The function may return `option_not_set` if an option was not set, which is different from an empty value.
-> 
+>
 > It may also return `unsupported_option` if the option doesn't exist for the chosen algorithm.
 
 
@@ -1525,9 +1525,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`u64`](#u64)_ mutable pointer
 
 > Retrieve an integer parameter from the current state.
-> 
+>
 > The function may return `option_not_set` if an option was not set.
-> 
+>
 > It may also return `unsupported_option` if the option doesn't exist for the chosen algorithm.
 
 
@@ -1545,7 +1545,7 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`symmetric_state`](#symmetric_state)_ mutable pointer
 
 > Clone a symmetric state.
-> 
+>
 > The function clones the internal state, assigns a new handle to it and returns the new handle.
 
 
@@ -1561,7 +1561,7 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Destroy a symmetric state.
-> 
+>
 > Objects are reference counted. It is safe to close an object immediately after the last function needing it is called.
 
 
@@ -1579,16 +1579,16 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Absorb data into the state.
-> 
+>
 > - **Hash functions:** adds data to be hashed.
 > - **MAC functions:** adds data to be authenticated.
 > - **Tuplehash-like constructions:** adds a new tuple to the state.
 > - **Key derivation functions:** adds to the IKM or to the subkey information.
 > - **AEAD constructions:** adds additional data to be authenticated.
 > - **Stateful hash objects, permutation-based constructions:** absorbs.
-> 
+>
 > If the chosen algorithm doesn't accept input data, the `invalid_operation` error code is returned.
-> 
+>
 > If too much data has been fed for the algorithm, `overflow` may be thrown.
 
 
@@ -1606,14 +1606,14 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Squeeze bytes from the state.
-> 
+>
 > - **Hash functions:** this tries to output an `out_len` bytes digest from the absorbed data. The hash function output will be truncated if necessary. If the requested size is too large, the `invalid_length` error code is returned.
 > - **Key derivation functions:** : outputs an arbitrary-long derived key.
 > - **RNGs, DRBGs, stream ciphers:**: outputs arbitrary-long data.
 > - **Stateful hash objects, permutation-based constructions:** squeeze.
-> 
+>
 > Other kinds of algorithms may return `invalid_operation` instead.
-> 
+>
 > For password-stretching functions, the function may return `in_progress`.
 > In that case, the guest should retry with the same parameters until the function completes.
 
@@ -1632,13 +1632,13 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`symmetric_tag`](#symmetric_tag)_ mutable pointer
 
 > Compute and return a tag for all the data injected into the state so far.
-> 
+>
 > - **MAC functions**: returns a tag authenticating the absorbed data.
 > - **Tuplehash-like constructions:** returns a tag authenticating all the absorbed tuples.
 > - **Password-hashing functions:** returns a standard string containing all the required parameters for password verification.
-> 
+>
 > Other kinds of algorithms may return `invalid_operation` instead.
-> 
+>
 > For password-stretching functions, the function may return `in_progress`.
 > In that case, the guest should retry with the same parameters until the function completes.
 
@@ -1658,10 +1658,10 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`symmetric_key`](#symmetric_key)_ mutable pointer
 
 > Use the current state to produce a key for a target algorithm.
-> 
+>
 > For extract-then-expand constructions, this returns the PRK.
 > For session-based authentication encryption, this returns a key that can be used to resume a session without storing a nonce.
-> 
+>
 > `invalid_operation` is returned for algorithms not supporting this operation.
 
 
@@ -1679,13 +1679,13 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`size`](#size)_ mutable pointer
 
 > Return the maximum length of an authentication tag for the current algorithm.
-> 
+>
 > This allows guests to compute the size required to store a ciphertext along with its authentication tag.
-> 
+>
 > The returned length may include the encryption mode's padding requirements in addition to the actual tag.
-> 
+>
 > For an encryption operation, the size of the output buffer should be `input_len + symmetric_state_max_tag_len()`.
-> 
+>
 > For a decryption operation, the size of the buffer that will store the decrypted data must be `ciphertext_len - symmetric_state_max_tag_len()`.
 
 
@@ -1707,15 +1707,15 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`size`](#size)_ mutable pointer
 
 > Encrypt data with an attached tag.
-> 
+>
 > - **Stream cipher:** adds the input to the stream cipher output. `out_len` and `data_len` can be equal, as no authentication tags will be added.
 > - **AEAD:** encrypts `data` into `out`, including the authentication tag to the output. Additional data must have been previously absorbed using `symmetric_state_absorb()`. The `symmetric_state_max_tag_len()` function can be used to retrieve the overhead of adding the tag, as well as padding if necessary.
 > - **SHOE, Xoodyak, Strobe:** encrypts data, squeezes a tag and appends it to the output.
-> 
+>
 > If `out` and `data` are the same address, encryption may happen in-place.
-> 
+>
 > The function returns the actual size of the ciphertext along with the tag.
-> 
+>
 > `invalid_operation` is returned for algorithms not supporting encryption.
 
 
@@ -1737,15 +1737,15 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`symmetric_tag`](#symmetric_tag)_ mutable pointer
 
 > Encrypt data, with a detached tag.
-> 
+>
 > - **Stream cipher:** returns `invalid_operation` since stream ciphers do not include authentication tags.
 > - **AEAD:** encrypts `data` into `out` and returns the tag separately. Additional data must have been previously absorbed using `symmetric_state_absorb()`. The output and input buffers must be of the same length.
 > - **SHOE, Xoodyak, Strobe:** encrypts data and squeezes a tag.
-> 
+>
 > If `out` and `data` are the same address, encryption may happen in-place.
-> 
+>
 > The function returns the tag.
-> 
+>
 > `invalid_operation` is returned for algorithms not supporting encryption.
 
 
@@ -1769,15 +1769,15 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 > - **Stream cipher:** adds the input to the stream cipher output. `out_len` and `data_len` can be equal, as no authentication tags will be added.
 > - **AEAD:** decrypts `data` into `out`. Additional data must have been previously absorbed using `symmetric_state_absorb()`.
 > - **SHOE, Xoodyak, Strobe:** decrypts data, squeezes a tag and verifies that it matches the one that was appended to the ciphertext.
-> 
+>
 > If `out` and `data` are the same address, decryption may happen in-place.
-> 
+>
 > `out_len` must be exactly `data_len` - `symmetric_state_max_tag_len()` bytes.
-> 
+>
 > The function returns the actual size of the decrypted message, which can be smaller than `out_len` for modes that require padding.
-> 
+>
 > `invalid_tag` is returned if the tag didn't verify.
-> 
+>
 > `invalid_operation` is returned for algorithms not supporting encryption.
 
 
@@ -1803,16 +1803,16 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 > - **Stream cipher:** returns `invalid_operation` since stream ciphers do not include authentication tags.
 > - **AEAD:** decrypts `data` into `out`. Additional data must have been previously absorbed using `symmetric_state_absorb()`.
 > - **SHOE, Xoodyak, Strobe:** decrypts data, squeezes a tag and verifies that it matches the expected one.
-> 
+>
 > `raw_tag` is the expected tag, as raw bytes.
-> 
+>
 > `out` and `data` must have the same length.
 > If they also share the same address, decryption may happen in-place.
-> 
+>
 > The function returns the actual size of the decrypted message.
-> 
+>
 > `invalid_tag` is returned if the tag verification failed.
-> 
+>
 > `invalid_operation` is returned for algorithms not supporting encryption.
 
 
@@ -1828,9 +1828,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Make it impossible to recover the previous state.
-> 
+>
 > This operation is supported by some systems keeping a rolling state over an entire session, for forward security.
-> 
+>
 > `invalid_operation` is returned for algorithms not supporting ratcheting.
 
 
@@ -1848,7 +1848,7 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`size`](#size)_ mutable pointer
 
 > Return the length of an authentication tag.
-> 
+>
 > This function can be used by a guest to allocate the correct buffer size to copy a computed authentication tag.
 
 
@@ -1868,18 +1868,18 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`size`](#size)_ mutable pointer
 
 > Copy an authentication tag into a guest-allocated buffer.
-> 
+>
 > The handle automatically becomes invalid after this operation. Manually closing it is not required.
-> 
+>
 > Example usage:
-> 
+>
 > ```rust
 > let mut raw_tag = [0u8; 16];
 > ctx.symmetric_tag_pull(raw_tag_handle, &mut raw_tag)?;
 > ```
-> 
+>
 > The function returns `overflow` if the supplied buffer is too small to copy the tag.
-> 
+>
 > Otherwise, it returns the number of bytes that have been copied.
 
 
@@ -1897,13 +1897,13 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Verify that a computed authentication tag matches the expected value, in constant-time.
-> 
+>
 > The expected tag must be provided as a raw byte string.
-> 
+>
 > The function returns `invalid_tag` if the tags don't match.
-> 
+>
 > Example usage:
-> 
+>
 > ```rust
 > let key_handle = ctx.symmetric_key_import("HMAC/SHA-256", b"key")?;
 > let state_handle = ctx.symmetric_state_open("HMAC/SHA-256", Some(key_handle), None)?;
@@ -1925,9 +1925,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Explicitly destroy an unused authentication tag.
-> 
+>
 > This is usually not necessary, as `symmetric_tag_pull()` automatically closes a tag after it has been copied.
-> 
+>
 > Objects are reference counted. It is safe to close an object immediately after the last function needing it is called.
 
 
@@ -1944,7 +1944,7 @@ This function has no output.
 
 ### Functions list:
 
-[**[All](#functions)**] - [[`signature_export()`](#signature_export)] - [[`signature_import()`](#signature_import)] - [[`signature_state_open()`](#signature_state_open)] - [[`signature_state_update()`](#signature_state_update)] - [[`signature_state_sign()`](#signature_state_sign)] - [[`signature_state_close()`](#signature_state_close)] - [[`signature_verification_state_open()`](#signature_verification_state_open)] - [[`signature_verification_state_update()`](#signature_verification_state_update)] - [[`signature_verification_state_verify()`](#signature_verification_state_verify)] - [[`signature_verification_state_close()`](#signature_verification_state_close)] - [[`signature_close()`](#signature_close)]
+[**[All](#functions)**] - [[`signature_export()`](#signature_export)] - [[`signature_import()`](#signature_import)] - [[`signature_state_open()`](#signature_state_open)] - [[`signature_state_open_with_options()`](#signature_state_open_with_options)] - [[`signature_state_update()`](#signature_state_update)] - [[`signature_state_sign()`](#signature_state_sign)] - [[`signature_state_close()`](#signature_state_close)] - [[`signature_verification_state_open()`](#signature_verification_state_open)] - [[`signature_verification_state_open_with_options()`](#signature_verification_state_open_with_options)] - [[`signature_verification_state_update()`](#signature_verification_state_update)] - [[`signature_verification_state_verify()`](#signature_verification_state_verify)] - [[`signature_verification_state_close()`](#signature_verification_state_close)] - [[`signature_close()`](#signature_close)]
 
 ## Types
 
@@ -1954,7 +1954,7 @@ Alias for `handle`.
 
 
 > `$signature_keypair` is just an alias for `$keypair`
-> 
+>
 > However, bindings may want to define a specialized type `signature_keypair` as a super class of `keypair`, with additional methods such as `sign`.
 
 
@@ -1966,7 +1966,7 @@ Alias for `handle`.
 
 
 > `$signature_publickey` is just an alias for `$publickey`
-> 
+>
 > However, bindings may want to define a specialized type `signature_publickey` as a super class of `publickey`, with additional methods such as `verify`.
 
 
@@ -1978,7 +1978,7 @@ Alias for `handle`.
 
 
 > `$signature_secretkey` is just an alias for `$secretkey`
-> 
+>
 > However, bindings may want to define a specialized type `signature_secretkey` as a super class of `secretkey`.
 
 
@@ -1999,9 +1999,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`array_output`](#array_output)_ mutable pointer
 
 > Export a signature.
-> 
+>
 > This function exports a signature object using the specified encoding.
-> 
+>
 > May return `unsupported_encoding` if the signature cannot be encoded into the given format.
 
 
@@ -2022,15 +2022,15 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`signature`](#signature)_ mutable pointer
 
 > Create a signature object.
-> 
+>
 > This object can be used along with a public key to verify an existing signature.
-> 
+>
 > It may return `invalid_signature` if the signature is invalid or incompatible with the specified algorithm, as well as `unsupported_encoding` if the encoding is not compatible with the signature type.
-> 
+>
 > The function may also return `unsupported_algorithm` if the algorithm is not supported by the host.
-> 
+>
 > Example usage:
-> 
+>
 > ```rust
 > let signature_handle = ctx.signature_import("ECDSA_P256_SHA256", SignatureEncoding::DER, encoded)?;
 > ```
@@ -2050,13 +2050,13 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`signature_state`](#signature_state)_ mutable pointer
 
 > Create a new state to collect data to compute a signature on.
-> 
+>
 > This function allows data to be signed to be supplied in a streaming fashion.
-> 
+>
 > The state is not closed and can be used after a signature has been computed, allowing incremental updates by calling `signature_state_update()` again afterwards.
-> 
+>
 > Example usage - signature creation
-> 
+>
 > ```rust
 > let kp_handle = ctx.keypair_import(AlgorithmType::Signatures, "Ed25519ph", keypair, KeypairEncoding::Raw)?;
 > let state_handle = ctx.signature_state_open(kp_handle)?;
@@ -2064,6 +2064,46 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 > ctx.signature_state_update(state_handle, b"message part 2")?;
 > let sig_handle = ctx.signature_state_sign(state_handle)?;
 > let raw_sig = ctx.signature_export(sig_handle, SignatureEncoding::Raw)?;
+> ```
+
+
+---
+
+### [`signature_state_open_with_options()`](#signature_state_open_with_options)
+Returned error type: _[`crypto_errno`](#crypto_errno)_
+
+#### Input:
+
+* **`kp`**: _[`signature_keypair`](#signature_keypair)_
+* **`options`**: _[`options`](#options)_
+
+#### Output:
+
+* _[`signature_state`](#signature_state)_ mutable pointer
+
+> Create a new state to collect data to compute a signature on, with a set of options.
+>
+> This function behaves like `signature_state_open()`, but also accepts parameters that are bound to the signature, such as a context string.
+>
+> The options set must have been created with `options_open()` for the `signatures` algorithm type, or the function returns `invalid_handle`.
+> Options are copied when the state is created, so the options set can be modified, reused or closed afterwards.
+>
+> The `context` option sets the context string of algorithms that support one, such as ML-DSA and SLH-DSA.
+> When that option is not set, these algorithms use an empty context, which is also what `signature_state_open()` does.
+>
+> The function returns `unsupported_option` if an option is set that the algorithm of the key pair doesn't support.
+> In particular, a context is never silently ignored.
+> It returns `invalid_length` if the context is longer than what the algorithm allows.
+>
+> Example usage - signature creation with a context
+>
+> ```rust
+> let options_handle = ctx.options_open(AlgorithmType::Signatures)?;
+> ctx.options_set(options_handle, "context", b"example.com/invoices/v1")?;
+> let state_handle = ctx.signature_state_open_with_options(kp_handle, options_handle)?;
+> ctx.options_close(options_handle)?;
+> ctx.signature_state_update(state_handle, b"message")?;
+> let sig_handle = ctx.signature_state_sign(state_handle)?;
 > ```
 
 
@@ -2081,7 +2121,7 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Absorb data into the signature state.
-> 
+>
 > This function may return `unsupported_feature` if the selected algorithm doesn't support incremental updates.
 
 
@@ -2099,7 +2139,7 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`array_output`](#array_output)_ mutable pointer
 
 > Compute a signature for all the data collected up to that point.
-> 
+>
 > The function can be called multiple times for incremental signing.
 
 
@@ -2115,9 +2155,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Destroy a signature state.
-> 
+>
 > Objects are reference counted. It is safe to close an object immediately after the last function needing it is called.
-> 
+>
 > Note that closing a signature state doesn't close or invalidate the key pair object, that can be reused for further signatures.
 
 
@@ -2135,18 +2175,51 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`signature_verification_state`](#signature_verification_state)_ mutable pointer
 
 > Create a new state to collect data to verify a signature on.
-> 
+>
 > This is the verification counterpart of `signature_state`.
-> 
+>
 > Data can be injected using `signature_verification_state_update()`, and the state is not closed after a verification, allowing incremental verification.
-> 
+>
 > Example usage - signature verification:
-> 
+>
 > ```rust
 > let pk_handle = ctx.publickey_import(AlgorithmType::Signatures, "ECDSA_P256_SHA256", encoded_pk, PublicKeyEncoding::Sec)?;
-> let signature_handle = ctx.signature_import(AlgorithmType::Signatures, "ECDSA_P256_SHA256", encoded_sig, SignatureEncoding::Der)?;
+> let signature_handle = ctx.signature_import("ECDSA_P256_SHA256", encoded_sig, SignatureEncoding::Der)?;
 > let state_handle = ctx.signature_verification_state_open(pk_handle)?;
 > ctx.signature_verification_state_update(state_handle, "message")?;
+> ctx.signature_verification_state_verify(state_handle, signature_handle)?;
+> ```
+
+
+---
+
+### [`signature_verification_state_open_with_options()`](#signature_verification_state_open_with_options)
+Returned error type: _[`crypto_errno`](#crypto_errno)_
+
+#### Input:
+
+* **`kp`**: _[`signature_publickey`](#signature_publickey)_
+* **`options`**: _[`options`](#options)_
+
+#### Output:
+
+* _[`signature_verification_state`](#signature_verification_state)_ mutable pointer
+
+> Create a new state to collect data to verify a signature on, with a set of options.
+>
+> This is the verification counterpart of `signature_state_open_with_options()`, and it accepts the same options and returns the same errors.
+>
+> A signature only verifies if the options match the ones it was created with.
+> A different context makes the verification fail the same way a different message would.
+>
+> Example usage - signature verification with a context
+>
+> ```rust
+> let options_handle = ctx.options_open(AlgorithmType::Signatures)?;
+> ctx.options_set(options_handle, "context", b"example.com/invoices/v1")?;
+> let state_handle = ctx.signature_verification_state_open_with_options(pk_handle, options_handle)?;
+> ctx.options_close(options_handle)?;
+> ctx.signature_verification_state_update(state_handle, b"message")?;
 > ctx.signature_verification_state_verify(state_handle, signature_handle)?;
 > ```
 
@@ -2165,7 +2238,7 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Absorb data into the signature verification state.
-> 
+>
 > This function may return `unsupported_feature` if the selected algorithm doesn't support incremental updates.
 
 
@@ -2182,9 +2255,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Check that the given signature verifies for the data collected up to that point.
-> 
+>
 > The state is not closed and can absorb more data to allow for incremental verification.
-> 
+>
 > The function returns `invalid_signature` if the signature doesn't appear to be valid.
 
 
@@ -2200,9 +2273,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Destroy a signature verification state.
-> 
+>
 > Objects are reference counted. It is safe to close an object immediately after the last function needing it is called.
-> 
+>
 > Note that closing a signature state doesn't close or invalidate the public key object, that can be reused for further verifications.
 
 
@@ -2218,7 +2291,7 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Destroy a signature.
-> 
+>
 > Objects are reference counted. It is safe to close an object immediately after the last function needing it is called.
 
 
@@ -2245,7 +2318,7 @@ Alias for `handle`.
 
 
 > `$kx_keypair` is just an alias for `$keypair`
-> 
+>
 > However, bindings may want to define a specialized type `kx_keypair` as a super class of `keypair`.
 
 
@@ -2257,7 +2330,7 @@ Alias for `handle`.
 
 
 > `$kx_publickey` is just an alias for `$publickey`
-> 
+>
 > However, bindings may want to define a specialized type `kx_publickey` as a super class of `publickey`, with additional methods such as `dh`.
 
 
@@ -2269,7 +2342,7 @@ Alias for `handle`.
 
 
 > `$kx_secretkey` is just an alias for `$secretkey`
-> 
+>
 > However, bindings may want to define a specialized type `kx_secretkey` as a super class of `secretkey`, with additional methods such as `dh`.
 
 
@@ -2290,10 +2363,10 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`array_output`](#array_output)_ mutable pointer
 
 > Perform a simple Diffie-Hellman key exchange.
-> 
+>
 > Both keys must be of the same type, or else the `$crypto_errno.incompatible_keys` error is returned.
 > The algorithm also has to support this kind of key exchange. If this is not the case, the `$crypto_errno.invalid_operation` error is returned.
-> 
+>
 > Otherwise, a raw shared key is returned, and can be imported as a symmetric key.
 
 
@@ -2312,10 +2385,10 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`array_output`](#array_output)_ mutable pointer
 
 > Create a shared secret and encrypt it for the given public key.
-> 
+>
 > This operation is only compatible with specific algorithms.
 > If a selected algorithm doesn't support it, `$crypto_errno.invalid_operation` is returned.
-> 
+>
 > On success, both the shared secret and its encrypted version are returned.
 
 
@@ -2335,7 +2408,7 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`array_output`](#array_output)_ mutable pointer
 
 > Decapsulate an encapsulated secret created with `kx_encapsulate`
-> 
+>
 > Return the secret, or `$crypto_errno.verification_failed` on error.
 
 
@@ -2373,13 +2446,13 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Store an external secret into the secrets manager.
-> 
+>
 > `$expiration` is the expiration date of the secret as a UNIX timestamp, in seconds.
 > An expiration date is mandatory.
-> 
+>
 > On success, the secret identifier is put into `$secret_id` if it fits into `$secret_id_max_len` bytes.
 > If the supplied output buffer is too small, `$overflow` is returned.
-> 
+>
 > If this function is not supported by the host the `$unsupported_feature` error is returned.
 
 
@@ -2402,12 +2475,12 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`version`](#version)_ mutable pointer
 
 > Replace a managed external secret with a new version.
-> 
+>
 > `$expiration` is the expiration date of the secret as a UNIX timestamp, in seconds.
 > An expiration date is mandatory.
-> 
+>
 > On success, a new version is created and returned.
-> 
+>
 > If this function is not supported by the host the `$unsupported_feature` error is returned.
 
 
@@ -2428,11 +2501,11 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`array_output`](#array_output)_ mutable pointer
 
 > Get a copy of an external secret given an identifier and version.
-> 
+>
 > `secret_version` can be set to a version number, or to `version.latest` to retrieve the most recent version of a secret.
-> 
+>
 > On success, a copy of the secret is returned.
-> 
+>
 > The function returns `$unsupported_feature` if this operation is not supported by the host, and `not_found` if the identifier and version don't match any existing secret.
 
 
@@ -2451,11 +2524,11 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 This function has no output.
 
 > Invalidate an external secret given an identifier and a version.
-> 
+>
 > This asks the secrets manager to delete or revoke a stored secret, a specific version of a secret.
-> 
+>
 > `secret_version` can be set to a version number, or to `version.latest` to invalidate the current version, or to `version.all` to invalidate all versions of a secret.
-> 
+>
 > The function returns `$unsupported_feature` if this operation is not supported by the host, and `not_found` if the identifier and version don't match any existing secret.
 
 
@@ -2476,11 +2549,11 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`array_output`](#array_output)_ mutable pointer
 
 > Encrypt an external secret.
-> 
+>
 > Applications don't have access to the encryption key, and the secrets manager is free to choose any suitable algorithm.
-> 
+>
 > However, the returned ciphertext must include and authenticate both the secret and the expiration date.
-> 
+>
 > On success, the ciphertext is returned.
 
 
@@ -2500,7 +2573,7 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 * _[`array_output`](#array_output)_ mutable pointer
 
 > Decrypt an external secret previously encrypted by the secrets manager.
-> 
+>
 > Returns the original secret if the ciphertext is valid.
 > Returns `$expired` if the current date is past the stored expiration date.
 > Returns `$verification_failed` if the ciphertext format is invalid or if its authentication tag couldn't be verified.

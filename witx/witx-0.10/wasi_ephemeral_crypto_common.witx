@@ -36,6 +36,8 @@
             ;;; The currently selected algorithm doesn't support the requested output length.
             ;;;
             ;;; This error is thrown by non-extensible hash functions, when requesting an output size larger than they produce out of a single block.
+            ;;;
+            ;;; It is also returned when the value of an option, such as a signature context, is longer than what the algorithm allows.
             $invalid_length
 
             ;;; A signature or authentication tag verification failed.

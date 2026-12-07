@@ -577,6 +577,13 @@ function signature_state_open(): crypto_errno
     - Output:
         - mut_ptr<signature_state>
 
+function signature_state_open_with_options(): crypto_errno
+    - Input:
+        - kp: signature_keypair
+        - options: options
+    - Output:
+        - mut_ptr<signature_state>
+
 function signature_state_update(): crypto_errno
     - Input:
         - state: signature_state
@@ -598,6 +605,13 @@ function signature_state_close(): crypto_errno
 function signature_verification_state_open(): crypto_errno
     - Input:
         - kp: signature_publickey
+    - Output:
+        - mut_ptr<signature_verification_state>
+
+function signature_verification_state_open_with_options(): crypto_errno
+    - Input:
+        - kp: signature_publickey
+        - options: options
     - Output:
         - mut_ptr<signature_verification_state>
 

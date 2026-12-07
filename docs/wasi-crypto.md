@@ -39,6 +39,7 @@ The WIT API targeting WASI 0.2+ is a moving target and is documented in
 - [Signatures](#signatures-1)
   - [Signature creation](#signature-creation)
   - [Signature verification](#signature-verification)
+  - [Signature options](#signature-options)
 - [Symmetric operations](#symmetric-operations)
   - [Options](#options-1)
   - [Symmetric keys](#symmetric-keys-1)
@@ -108,39 +109,39 @@ external_secrets
 
 The `wasi-crypto` APIs share a unique error set, represented as the `crypto_errno` error type.
 
-| Value                   | Description                                                                                                                                                                                                                       |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `success`               | Operation succeeded.                                                                                                                                                                                                              |
-| `guest_error`           | An error occurred during a conversion from a host type to a guest type. Only an internal bug can throw this error.                                                                                                                |
-| `not_implemented`       | The requested operation is valid, but not implemented by the host.                                                                                                                                                                |
-| `unsupported_feature`   | The requested feature is not supported by the chosen algorithm.                                                                                                                                                                   |
-| `prohibited_operation`  | The requested operation is valid, but was administratively prohibited.                                                                                                                                                            |
-| `unsupported_encoding`  | Unsupported encoding for an import or export operation.                                                                                                                                                                           |
-| `unsupported_algorithm` | The requested algorithm is not supported by the host.                                                                                                                                                                             |
-| `unsupported_option`    | The requested option is not supported by the currently selected algorithm.                                                                                                                                                        |
-| `invalid_key`           | An invalid or incompatible key was supplied. The key may not be valid, or was generated for a different algorithm or parameters set.                                                                                              |
-| `invalid_length`        | The currently selected algorithm doesn't support the requested output length. This error is thrown by non-extensible hash functions when requesting an output size larger than they produce out of a single block.                |
-| `verification_failed`   | A signature or authentication tag verification failed.                                                                                                                                                                            |
-| `rng_error`             | A secure random numbers generator is not available. The requested operation requires random numbers, but the host cannot securely generate them at the moment.                                                                    |
-| `algorithm_failure`     | An error was returned by the underlying cryptography library. The host may be running out of memory, parameters may be incompatible with the chosen implementation of an algorithm or another unexpected error may have happened. |
-| `invalid_signature`     | The supplied signature is invalid, or incompatible with the chosen algorithm.                                                                                                                                                     |
-| `closed`                | An attempt was made to close a handle that was already closed.                                                                                                                                                                    |
-| `invalid_handle`        | A function was called with an unassigned handle, a closed handle, or handle of an unexpected type.                                                                                                                                |
-| `overflow`              | The host needs to copy data to a guest-allocated buffer, but that buffer is too small.                                                                                                                                            |
-| `internal_error`        | An internal error occurred. This error is reserved for internal consistency checks, and must only be sent if the internal state of the host remains safe after an inconsistency was detected.                                     |
-| `too_many_handles`      | Too many handles are currently open, and a new one cannot be created. Implementations are free to represent handles as they want, and to enforce limits to limit resource usage.                                                  |
-| `key_not_supported`     | A key was provided, but the chosen algorithm doesn't support keys. This is returned by symmetric operations such as hash functions.                                                                                               |
-| `key_required`          | A key is required for the chosen algorithm, but none was given.                                                                                                                                                                   |
-| `invalid_tag`           | The provided authentication tag is invalid or incompatible with the current algorithm. Unlike `verification_failed`, this error code is returned when the tag cannot possibly verify for any input.                               |
-| `invalid_operation`     | The requested operation is incompatible with the current scheme.                                                                                                                                                                  |
-| `nonce_required`        | A nonce is required by a cipher.                                                                                                                                                                                                  |
-| `invalid_nonce`         | The provided nonce doesn't have a correct size for the given cipher.                                                                                                                                                              |
-| `option_not_set`        | The named option was not set.                                                                                                                                                                                                     |
-| `not_found`             | A key or key pair matching the requested identifier cannot be found using the supplied information.                                                                                                                               |
-| `parameters_missing`    | The algorithm requires parameters that haven't been set.                                                                                                                                                                          |
-| `in_progress`           | A requested computation is not done yet, and additional calls to the function are required.                                                                                                                                       |
-| `incompatible_keys`     | Multiple keys have been provided, but they do not share the same type.                                                                                                                                                            |
-| `expired`               | A managed key or secret expired and cannot be used any more.                                                                                                                                                                      |
+| Value                   | Description                                                                                                                                                                                                                                                                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `success`               | Operation succeeded.                                                                                                                                                                                                                                                                                                                       |
+| `guest_error`           | An error occurred during a conversion from a host type to a guest type. Only an internal bug can throw this error.                                                                                                                                                                                                                         |
+| `not_implemented`       | The requested operation is valid, but not implemented by the host.                                                                                                                                                                                                                                                                         |
+| `unsupported_feature`   | The requested feature is not supported by the chosen algorithm.                                                                                                                                                                                                                                                                            |
+| `prohibited_operation`  | The requested operation is valid, but was administratively prohibited.                                                                                                                                                                                                                                                                     |
+| `unsupported_encoding`  | Unsupported encoding for an import or export operation.                                                                                                                                                                                                                                                                                    |
+| `unsupported_algorithm` | The requested algorithm is not supported by the host.                                                                                                                                                                                                                                                                                      |
+| `unsupported_option`    | The requested option is not supported by the currently selected algorithm.                                                                                                                                                                                                                                                                 |
+| `invalid_key`           | An invalid or incompatible key was supplied. The key may not be valid, or was generated for a different algorithm or parameters set.                                                                                                                                                                                                       |
+| `invalid_length`        | The currently selected algorithm doesn't support the requested output length. This error is thrown by non-extensible hash functions when requesting an output size larger than they produce out of a single block. It is also returned when the value of an option, such as a signature context, is longer than what the algorithm allows. |
+| `verification_failed`   | A signature or authentication tag verification failed.                                                                                                                                                                                                                                                                                     |
+| `rng_error`             | A secure random numbers generator is not available. The requested operation requires random numbers, but the host cannot securely generate them at the moment.                                                                                                                                                                             |
+| `algorithm_failure`     | An error was returned by the underlying cryptography library. The host may be running out of memory, parameters may be incompatible with the chosen implementation of an algorithm or another unexpected error may have happened.                                                                                                          |
+| `invalid_signature`     | The supplied signature is invalid, or incompatible with the chosen algorithm.                                                                                                                                                                                                                                                              |
+| `closed`                | An attempt was made to close a handle that was already closed.                                                                                                                                                                                                                                                                             |
+| `invalid_handle`        | A function was called with an unassigned handle, a closed handle, or handle of an unexpected type.                                                                                                                                                                                                                                         |
+| `overflow`              | The host needs to copy data to a guest-allocated buffer, but that buffer is too small.                                                                                                                                                                                                                                                     |
+| `internal_error`        | An internal error occurred. This error is reserved for internal consistency checks, and must only be sent if the internal state of the host remains safe after an inconsistency was detected.                                                                                                                                              |
+| `too_many_handles`      | Too many handles are currently open, and a new one cannot be created. Implementations are free to represent handles as they want, and to enforce limits to limit resource usage.                                                                                                                                                           |
+| `key_not_supported`     | A key was provided, but the chosen algorithm doesn't support keys. This is returned by symmetric operations such as hash functions.                                                                                                                                                                                                        |
+| `key_required`          | A key is required for the chosen algorithm, but none was given.                                                                                                                                                                                                                                                                            |
+| `invalid_tag`           | The provided authentication tag is invalid or incompatible with the current algorithm. Unlike `verification_failed`, this error code is returned when the tag cannot possibly verify for any input.                                                                                                                                        |
+| `invalid_operation`     | The requested operation is incompatible with the current scheme.                                                                                                                                                                                                                                                                           |
+| `nonce_required`        | A nonce is required by a cipher.                                                                                                                                                                                                                                                                                                           |
+| `invalid_nonce`         | The provided nonce doesn't have a correct size for the given cipher.                                                                                                                                                                                                                                                                       |
+| `option_not_set`        | The named option was not set.                                                                                                                                                                                                                                                                                                              |
+| `not_found`             | A key or key pair matching the requested identifier cannot be found using the supplied information.                                                                                                                                                                                                                                        |
+| `parameters_missing`    | The algorithm requires parameters that haven't been set.                                                                                                                                                                                                                                                                                   |
+| `in_progress`           | A requested computation is not done yet, and additional calls to the function are required.                                                                                                                                                                                                                                                |
+| `incompatible_keys`     | Multiple keys have been provided, but they do not share the same type.                                                                                                                                                                                                                                                                     |
+| `expired`               | A managed key or secret expired and cannot be used any more.                                                                                                                                                                                                                                                                               |
 
 ## Handles
 
@@ -528,6 +529,7 @@ let kp_handle = keypair_generate("ECDSA_P256_SHA256")?;
 ```
 
 That function returns:
+
 * `success` if a key pair was generated
 * `in_progress` if the function call would block for too long. The guest application MAY call the function again with the same parameters until it eventually succeeds. This return code is designed to avoid blocking runtimes doing cooperative scheduling. A guest application should not make any assertions about the maximum time a function can take to return, and a host is always allowed to block until completion.
 * `unsupported_algorithm` is returned if the algorithm type is not implemented by the runtime
@@ -624,7 +626,7 @@ A `wasi-crypto` implementation MUST support the `raw` encoding, that represents 
 
 Signature computation requires the following steps:
 
-1) `signature_state_open()` to create a new state
+1) `signature_state_open()` to create a new state, or `signature_state_open_with_options()` if the signature depends on [options](#signature-options) such as a context string
 2) One or more calls to `signature_state_update()` to absorb a message to be signed
 3) `signature_state_sign()` to compute a signature for all the data absorbed until that point
 4) `signature_state_close()` to dispose the state
@@ -653,7 +655,7 @@ let raw_sig = signature_export(sig_handle, SignatureEncoding::Raw)?;
 
 Signature verification requires the following steps:
 
-1) `signature_verification_state_open()` to create a new state
+1) `signature_verification_state_open()` to create a new state, or `signature_verification_state_open_with_options()` if the signature was created with [options](#signature-options)
 2) One or more calls to `signature_verification_state_update()` to absorb a message to be verified
 3) `signature_verification_state_verify()` to verify the signature of the entire input absorbed up to that point.
 4) `signature_verification_state_close()` to dispose the state
@@ -667,6 +669,69 @@ let state_handle = signature_verification_state_open(pk_handle)?;
 signature_verification_state_update(state_handle, "message")?;
 signature_verification_state_verify(state_handle, signature_handle)?;
 signature_verification_state_close(state_handle)?;
+```
+
+## Signature options
+
+Some signature algorithms accept parameters that are bound to a signature without being part of the key or of the message.
+The most common one is a context string, used for domain separation: a signature made for one context does not verify in another one, even with the same key and the same message.
+
+These parameters are given as an option set, created with `options_open(AlgorithmType::Signatures)`, to the following functions:
+
+- `signature_state_open_with_options()` to create a signature
+- `signature_verification_state_open_with_options()` to verify a signature
+
+Apart from the options, they behave exactly like `signature_state_open()` and `signature_verification_state_open()`.
+
+Options have to be known when the state is created, and cannot be changed later.
+Algorithms supporting a context process it before the message, so it cannot be supplied after `signature_state_update()` was called.
+Options are copied into the state: the option set can be modified, reused or closed right after the state was created.
+
+The following option name is reserved:
+
+| Option name | Description                           | Type        |
+| ----------- | ------------------------------------- | ----------- |
+| `context`   | Context string bound to the signature | Byte string |
+
+The `context` option MUST be supported by all the algorithms a host implements that define a context string.
+For the algorithms listed in this document, this is the case of `Ed448` and of the `ML-DSA-*` and `SLH-DSA-*` algorithms, whose context can be up to 255 bytes long.
+
+The `ML-DSA-*` and `SLH-DSA-*` identifiers refer to the pure signing and verification functions of FIPS 204 and FIPS 205 (`ML-DSA.Sign`, `ML-DSA.Verify`, `slh_sign` and `slh_verify`), not to the internal functions that take no context, nor to the pre-hash variants.
+
+When the `context` option is not set, the context is the empty string, which is the default defined by RFC 8032, FIPS 204 and FIPS 205.
+An empty context is still a context: the message is signed with the regular construction of the algorithm, including the encoding of the empty context.
+As a result, a state created without options, a state created with an empty option set and a state created with an empty `context` are equivalent, and signatures made with one of them verify with the others.
+
+`Ed25519` is the pure variant from RFC 8032 and has no context.
+Setting a `context` for that algorithm is an error, and never selects another variant such as Ed25519ctx.
+
+The context is not stored in the key, and it is not part of the encoded signature.
+The verifier has to set the same context as the signer.
+If the contexts differ, the verification fails the same way it does for a different message.
+
+A host MUST NOT ignore an option it cannot honor.
+If a context was silently dropped, signatures meant for different contexts would be accepted in place of each other, while the application relies on them being kept apart.
+The functions accepting signature options MUST return:
+
+- `invalid_handle` if the option set was not created for the `signatures` algorithm type
+- `unsupported_option` if an option is set that the algorithm of the key doesn't support, such as a `context` with `Ed25519` or `ECDSA_P256_SHA256`
+- `invalid_length` if the context is longer than what the algorithm allows.
+
+Example usage:
+
+```rust
+let options_handle = options_open(AlgorithmType::Signatures)?;
+options_set(options_handle, "context", b"example.com/invoices/v1")?;
+
+let state_handle = signature_state_open_with_options(kp_handle, options_handle)?;
+signature_state_update(state_handle, b"message")?;
+let sig_handle = signature_state_sign(state_handle)?;
+
+let state_handle = signature_verification_state_open_with_options(pk_handle, options_handle)?;
+signature_verification_state_update(state_handle, b"message")?;
+signature_verification_state_verify(state_handle, sig_handle)?;
+
+options_close(options_handle)?;
 ```
 
 # Symmetric operations
@@ -1994,6 +2059,13 @@ function signature_state_open(): crypto_errno
     - Output:
         - mut_ptr<signature_state>
 
+function signature_state_open_with_options(): crypto_errno
+    - Input:
+        - kp: signature_keypair
+        - options: options
+    - Output:
+        - mut_ptr<signature_state>
+
 function signature_state_update(): crypto_errno
     - Input:
         - state: signature_state
@@ -2015,6 +2087,13 @@ function signature_state_close(): crypto_errno
 function signature_verification_state_open(): crypto_errno
     - Input:
         - kp: signature_publickey
+    - Output:
+        - mut_ptr<signature_verification_state>
+
+function signature_verification_state_open_with_options(): crypto_errno
+    - Input:
+        - kp: signature_publickey
+        - options: options
     - Output:
         - mut_ptr<signature_verification_state>
 

@@ -5,7 +5,7 @@
 
 ### Types list:
 
-[**[All](#types)**] - [_[`crypto_errno`](#crypto_errno)_] - [_[`array_output`](#array_output)_] - [_[`signature`](#signature)_] - [_[`signature_state`](#signature_state)_] - [_[`signature_verification_state`](#signature_verification_state)_] - [_[`signature_sign_result`](#signature_sign_result)_] - [_[`signature_results`](#signature_results)_] - [_[`signature_verification_input`](#signature_verification_input)_] - [_[`signature_verification_results`](#signature_verification_results)_]
+[**[All](#types)**] - [_[`crypto_errno`](#crypto_errno)_] - [_[`signature`](#signature)_] - [_[`signature_state`](#signature_state)_] - [_[`signature_verification_state`](#signature_verification_state)_] - [_[`signature_sign_result`](#signature_sign_result)_] - [_[`signature_results`](#signature_results)_] - [_[`signature_verification_input`](#signature_verification_input)_] - [_[`signature_verification_results`](#signature_verification_results)_]
 
 ### Functions list:
 
@@ -54,22 +54,6 @@ Enumeration with tag type: `u16`, and the following members:
 
 ---
 
-### _[`array_output`](#array_output)_
-Alias for `handle`.
-
-
-> Handle for functions returning output whose size may be large or not known in advance.
-> 
-> An `array_output` object contains a host-allocated byte array.
-> 
-> A guest can get the size of that array after a function returns in order to then allocate a buffer of the correct size.
-> In addition, the content of such an object can be consumed by a guest in a streaming fashion.
-> 
-> An `array_output` handle is automatically closed after its full content has been consumed.
-
-
----
-
 ### _[`signature`](#signature)_
 Alias for `handle`.
 
@@ -102,7 +86,7 @@ Alias for `handle`.
 ---
 
 ### _[`signature_sign_result`](#signature_sign_result)_
-Tuple, representing (_[`array_output`](#array_output)_, _[`crypto_errno`](#crypto_errno)_).
+Tuple, representing (_[`signature`](#signature)_, _[`crypto_errno`](#crypto_errno)_).
 
 
 > The result of a signature sign operation. A pair of the signature and an error code.
@@ -152,13 +136,21 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 
 > Compute a batch of signatures.
 > 
-> This is a batch version of the signature_state_sign operation and is an extension of the wasi_empemeral_crypto_signatures module.
+> This is a batch version of the signature_state_sign operation and is an extension of the wasi_ephemeral_crypto_signatures module.
 > 
-> If the entire batch could not be processed an error code of type
-> $crypto_errno is returned. If part of the batch was successfully
-> processed and part (one or more) resulted in a failure, each result
-> is a pair of an error code and a signature. The signature is only valid
-> if the error code indicates success.
+> The batch operation returns an error code of type $crypto_errno that
+> indicates if the batch was processed or if the batch could not be
+> processed.
+> 
+> Batch processing error codes:
+> - `success`: Batch was processed. The status of each operation is indicated in the results list.
+> - `not_implemented`: Batch functionality is not supported.
+> - `unsupported_feature`: Inconsistent operations within the batch, e.g. not all operations in the batch use the same algorithm.
+> 
+> If the batch was processed, the result of each operation in the batch
+> is a pair of a $crypto_errno error code and a signature. The error code
+> indicates if that operation succeeded or failed. The signature is only
+> valid if the error code indicates success.
 > 
 > Example usage:
 > 
@@ -200,14 +192,20 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 > Verify a batch of signatures.
 > 
 > This is a batch version of the signature_state_verify operation and is
-> an extension of the wasi_empemeral_crypto_signatures module.
+> an extension of the wasi_ephemeral_crypto_signatures module.
 > 
+> The batch operation returns an error code of type $crypto_errno that
+> indicates if the batch was processed (`success`) or if the batch could
+> not be processed.
+> 
+> Batch processing failure cases are:
+> - `not_implemented`: Batch functionality is not supported.
+> - `unsupported_feature`: Inconsistent operations within the batch, e.g. not all operations in the batch use the same algorithm.
+> 
+> If the batch was processed, a list of verification results is produced.
 > Each entry in the input list has a corresponding error state returned
-> to indicate if the verification succeeded or encountered and error.
-> If the batch could not be processed an error code is returned,
-> otherwise a list of verification results is produced.
-> Each entry in the list is an error code that indicates the verification
-> result for the corresponding entry in the verification input list.
+> in the verification results list to indicate if the verification
+> succeeded or encountered an error.
 > 
 > Example usage:
 > 
@@ -221,9 +219,9 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 > signature_verification_state_update(state_handle, b"message part 2")?;
 > state_handles.push((state_handle, signature1));
 > 
-> let state_handle = signature_state_open(kp_handle)?;
-> signature_state_update(state_handle, b"message part 1")?;
-> signature_state_update(state_handle, b"message part 2")?;
+> let state_handle = signature_verification_state_open(kp_handle)?;
+> signature_verification_state_update(state_handle, b"message part 1")?;
+> signature_verification_state_update(state_handle, b"message part 2")?;
 > state_handles.push((state_handle, signature2));
 > 
 > let results = batch_signature_state_verify(state_handles)?;

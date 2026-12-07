@@ -539,7 +539,7 @@ Returned error type: _[`crypto_errno`](#crypto_errno)_
 
 #### Output:
 
-* _[`array_output`](#array_output)_ mutable pointer
+* _[`signature`](#signature)_ mutable pointer
 
 > Compute a signature for all the data collected up to that point.
 >
@@ -661,7 +661,9 @@ This function has no output.
 >
 > The state is not closed and can absorb more data to allow for incremental verification.
 >
-> The function returns `invalid_signature` if the signature doesn't appear to be valid.
+> The function returns `verification_failed` if the signature doesn't verify for that data.
+>
+> It returns `invalid_signature` if the signature cannot be valid for that key whatever the data is, for example because it was imported for a different algorithm.
 
 
 ---

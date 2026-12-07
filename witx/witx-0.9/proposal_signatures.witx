@@ -88,7 +88,7 @@
     ;;; The function can be called multiple times for incremental signing.
     (@interface func (export "signature_state_sign")
         (param $state $signature_state)
-        (result $error (expected $array_output (error $crypto_errno)))
+        (result $error (expected $signature (error $crypto_errno)))
     )
 
     ;;; Destroy a signature state.

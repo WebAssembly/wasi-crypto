@@ -59,6 +59,8 @@
             $algorithm_failure
 
             ;;; The supplied signature is invalid, or incompatible with the chosen algorithm.
+            ;;;
+            ;;; Unlike `verification_failed`, this error code is returned when the signature cannot possibly verify for any input.
             $invalid_signature
 
             ;;; An attempt was made to close a handle that was already closed.

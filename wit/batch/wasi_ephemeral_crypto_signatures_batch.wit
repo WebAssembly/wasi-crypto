@@ -1,10 +1,10 @@
 package wasi:crypto@0.11.0;
 
 interface wasi-ephemeral-crypto-signatures-batch {
-  use wasi-ephemeral-crypto-common.{array-output, crypto-errno, signature-verification-state, signature, signature-state};
+  use wasi-ephemeral-crypto-common.{crypto-errno, signature-verification-state, signature, signature-state};
 
   /// The result of a signature sign operation. A pair of the signature and an error code.
-  type signature-sign-result = tuple<array-output, crypto-errno>;
+  type signature-sign-result = tuple<signature, crypto-errno>;
 
   /// A list of signature_sign results.
   type signature-results = list<signature-sign-result>;

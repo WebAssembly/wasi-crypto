@@ -121,6 +121,8 @@ interface wasi-ephemeral-crypto-signatures {
   ///
   /// The state is not closed and can absorb more data to allow for incremental verification.
   ///
-  /// The function returns `invalid_signature` if the signature doesn't appear to be valid.
+  /// The function returns `verification_failed` if the signature doesn't verify for that data.
+  ///
+  /// It returns `invalid_signature` if the signature cannot be valid for that key whatever the data is, for example because it was imported for a different algorithm.
   signature-verification-state-verify: func(state: borrow<signature-verification-state>, signature: borrow<signature>) -> result<_, crypto-errno>;
 }

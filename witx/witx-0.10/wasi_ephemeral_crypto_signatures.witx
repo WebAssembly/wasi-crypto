@@ -115,7 +115,7 @@
     ;;; The function can be called multiple times for incremental signing.
     (@interface func (export "signature_state_sign")
         (param $state $signature_state)
-        (result $error (expected $array_output (error $crypto_errno)))
+        (result $error (expected $signature (error $crypto_errno)))
     )
 
     ;;; Destroy a signature state.
@@ -185,7 +185,9 @@
     ;;;
     ;;; The state is not closed and can absorb more data to allow for incremental verification.
     ;;;
-    ;;; The function returns `invalid_signature` if the signature doesn't appear to be valid.
+    ;;; The function returns `verification_failed` if the signature doesn't verify for that data.
+    ;;;
+    ;;; It returns `invalid_signature` if the signature cannot be valid for that key whatever the data is, for example because it was imported for a different algorithm.
     (@interface func (export "signature_verification_state_verify")
         (param $state $signature_verification_state)
         (param $signature $signature)

@@ -124,7 +124,7 @@ The `wasi-crypto` APIs share a unique error set, represented as the `crypto_errn
 | `verification_failed`   | A signature or authentication tag verification failed.                                                                                                                                                                                                                                                                                     |
 | `rng_error`             | A secure random numbers generator is not available. The requested operation requires random numbers, but the host cannot securely generate them at the moment.                                                                                                                                                                             |
 | `algorithm_failure`     | An error was returned by the underlying cryptography library. The host may be running out of memory, parameters may be incompatible with the chosen implementation of an algorithm or another unexpected error may have happened.                                                                                                          |
-| `invalid_signature`     | The supplied signature is invalid, or incompatible with the chosen algorithm.                                                                                                                                                                                                                                                              |
+| `invalid_signature`     | The supplied signature is invalid, or incompatible with the chosen algorithm. Unlike `verification_failed`, this error code is returned when the signature cannot possibly verify for any input. |
 | `closed`                | An attempt was made to close a handle that was already closed.                                                                                                                                                                                                                                                                             |
 | `invalid_handle`        | A function was called with an unassigned handle, a closed handle, or handle of an unexpected type.                                                                                                                                                                                                                                         |
 | `overflow`              | The host needs to copy data to a guest-allocated buffer, but that buffer is too small.                                                                                                                                                                                                                                                     |
@@ -388,8 +388,8 @@ A `wasi-crypto` implementation MUST implement the following algorithms, and MUST
 | `ML-DSA-44`          | ML-DSA-44 post-quantum signature scheme, as standardized by NIST                                                        |
 | `SLH-DSA-SHA2-128S`  | SLH-DSA-SHA2-128S post-quantum signature scheme, as standardized by NIST                                                |
 | `SLH-DSA-SHA2-128F`  | SLH-DSA-SHA2-128F post-quantum signature scheme, as standardized by NIST                                                |
-| `SLH-DSA-SHA2-128S`  | SLH-DSA-SHA2-128S post-quantum signature scheme, as standardized by NIST                                                |
-| `SLH-DSA-SHA2-128F`  | SLH-DSA-SHA2-128F post-quantum signature scheme, as standardized by NIST                                                |
+| `SLH-DSA-SHA2-256S`  | SLH-DSA-SHA2-256S post-quantum signature scheme, as standardized by NIST                                                |
+| `SLH-DSA-SHA2-256F`  | SLH-DSA-SHA2-256F post-quantum signature scheme, as standardized by NIST                                                |
 | `XOODYAK-128`        | XOODYAK lightweight scheme, as specified in the most recent submission to NIST competition for lightweight cryptography |
 | `XCHACHA20-POLY1305` | ChaCha20-Poly1305 AEAD with an extended nonce, as specified in the most recent `draft-irtf-cfrg-xchacha` CFRG draft     |
 | `ASCON-AEAD`         | ASCON lightweight authenticated cipher, as standardized by NIST in SP 800-232                                           |
@@ -662,6 +662,11 @@ Signature verification requires the following steps:
 
 States used for signature creation and verification are not interchangeable. An implementation MUST return the `invalid_handle` error if a verification function is called on a state originally opened for signature creation or the other way round.
 
+`signature_verification_state_verify()` MUST return `verification_failed` if the signature is well-formed, but doesn't verify for the absorbed input and the public key.
+
+The `invalid_signature` error code is reserved for signatures that cannot be valid whatever the input is.
+`signature_import()` returns it if the encoded signature is malformed for the given algorithm, and `signature_verification_state_verify()` returns it if the signature was imported for a different algorithm than the one of the public key.
+
 ```rust
 let pk_handle = publickey_import(AlgorithmType::Signatures, "ECDSA_P256_SHA256", encoded_pk, PublicKeyEncoding::Sec)?;
 let signature_handle = signature_import(AlgorithmType::Signatures, "ECDSA_P256_SHA256", encoded_sig, SignatureEncoding::Der)?;
@@ -707,7 +712,7 @@ Setting a `context` for that algorithm is an error, and never selects another va
 
 The context is not stored in the key, and it is not part of the encoded signature.
 The verifier has to set the same context as the signer.
-If the contexts differ, the verification fails the same way it does for a different message.
+If the contexts differ, the verification fails with `verification_failed`, the same way it does for a different message.
 
 A host MUST NOT ignore an option it cannot honor.
 If a context was silently dropped, signatures meant for different contexts would be accepted in place of each other, while the application relies on them being kept apart.
@@ -2077,7 +2082,7 @@ function signature_state_sign(): crypto_errno
     - Input:
         - state: signature_state
     - Output:
-        - mut_ptr<array_output>
+        - mut_ptr<signature>
 
 function signature_state_close(): crypto_errno
     - Input:

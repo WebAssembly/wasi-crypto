@@ -595,7 +595,7 @@ function signature_state_sign(): crypto_errno
     - Input:
         - state: signature_state
     - Output:
-        - mut_ptr<array_output>
+        - mut_ptr<signature>
 
 function signature_state_close(): crypto_errno
     - Input:

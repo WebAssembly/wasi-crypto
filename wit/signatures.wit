@@ -184,17 +184,37 @@ interface signatures {
     ///
     /// The state is not closed and can be used after a signature has been computed, allowing incremental updates by calling `signature-state.update()` again afterwards.
     ///
+    /// An options set can be given to set parameters that are bound to the signature, such as a context string.
+    /// Options are copied when the state is created, so the options set can be modified or reused afterwards.
+    ///
+    /// The `context` option sets the context string of algorithms that support one, such as ML-DSA and SLH-DSA.
+    /// When that option is not set, or when no options are given, these algorithms use an empty context.
+    ///
+    /// The function returns `unsupported_option` if an option is set that the algorithm of the key pair doesn't support.
+    /// In particular, a context is never silently ignored.
+    /// It returns `invalid_length` if the context is longer than what the algorithm allows.
+    ///
     /// Example usage - signature creation
     ///
     /// ```rust
     /// let kp = SignatureKeypair::import("Ed25519ph", encoded_keypair, KeypairEncoding::Raw)?;
-    /// let state = SignatureState::open(&kp)?;
+    /// let state = SignatureState::open(&kp, None)?;
     /// state.update(b"message part 1")?;
     /// state.update(b"message part 2")?;
     /// let signature = state.sign()?;
     /// let raw_signature = ArrayOutput::pull(signature.export(SignatureEncoding::Raw)?)?;
     /// ```
-    open: static func(kp: borrow<signature-keypair>) -> result<signature-state, crypto-errno>;
+    ///
+    /// Example usage - signature creation with a context
+    ///
+    /// ```rust
+    /// let options = SignatureOptions::new();
+    /// options.set("context", b"example.com/invoices/v1")?;
+    /// let state = SignatureState::open(&kp, Some(&options))?;
+    /// state.update(b"message")?;
+    /// let signature = state.sign()?;
+    /// ```
+    open: static func(kp: borrow<signature-keypair>, options: option<borrow<signature-options>>) -> result<signature-state, crypto-errno>;
 
     /// Absorb data into the signature state.
     ///
@@ -206,6 +226,9 @@ interface signatures {
     /// Compute a signature for all the data collected up to that point.
     ///
     /// The function can be called multiple times for incremental signing.
+    ///
+    /// Signatures may be randomized: signing the same data twice doesn't necessarily return the same signature.
+    /// The function returns `rng_error` if random bytes are needed and the host cannot get them.
     sign: func() -> result<signature, crypto-errno>;
   }
 
@@ -217,16 +240,20 @@ interface signatures {
     ///
     /// Data can be injected using `signature-verification-state.update()`, and the state is not closed after a verification, allowing incremental verification.
     ///
+    /// The function accepts the same options as `signature-state.open()`, and returns the same errors for them.
+    /// A signature only verifies if the options match the ones it was created with.
+    /// A different context makes the verification fail the same way a different message would.
+    ///
     /// Example usage - signature verification:
     ///
     /// ```rust
     /// let pk = SignaturePublickey::import("ECDSA_P256_SHA256", encoded_pk, PublickeyEncoding::Sec)?;
     /// let signature = Signature::import("ECDSA_P256_SHA256", encoded_sig, SignatureEncoding::Der)?;
-    /// let state = SignatureVerificationState::open(&pk)?;
+    /// let state = SignatureVerificationState::open(&pk, None)?;
     /// state.update(b"message")?;
     /// state.verify(&signature)?;
     /// ```
-    open: static func(pk: borrow<signature-publickey>) -> result<signature-verification-state, crypto-errno>;
+    open: static func(pk: borrow<signature-publickey>, options: option<borrow<signature-options>>) -> result<signature-verification-state, crypto-errno>;
 
     /// Absorb data into the signature verification state.
     ///
@@ -237,7 +264,9 @@ interface signatures {
     ///
     /// The state is not closed and can absorb more data to allow for incremental verification.
     ///
-    /// The function returns `invalid_signature` if the signature doesn't appear to be valid.
+    /// The function returns `verification_failed` if the signature doesn't verify for that data.
+    ///
+    /// It returns `invalid_signature` if the signature cannot be valid for that key whatever the data is, for example because it was imported for a different algorithm.
     verify: func(signature: borrow<signature>) -> result<_, crypto-errno>;
   }
 }

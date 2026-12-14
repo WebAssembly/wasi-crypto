@@ -132,7 +132,7 @@ interface symmetric {
     /// let state = SymmetricState::open("SHA-256", None, None)?;
     /// state.absorb(b"data")?;
     /// state.absorb(b"more_data")?;
-    /// let digest = state.squeeze()?;
+    /// let digest = state.squeeze(32)?;
     /// ```
     ///
     /// - **MAC**
@@ -163,7 +163,7 @@ interface symmetric {
     /// state.absorb(b"value 1")?;
     /// state.absorb(b"value 2")?;
     /// state.absorb(b"value 3")?;
-    /// let out = state.squeeze()?;
+    /// let out = state.squeeze(64)?;
     /// ```
     /// Unlike MACs and regular hash functions, inputs are domain separated instead of being concatenated.
     ///
@@ -183,7 +183,7 @@ interface symmetric {
     /// ```rust
     /// let state = SymmetricState::open("HKDF-EXPAND/SHA-512", Some(&prk), None)?;
     /// state.absorb(b"info")?;
-    /// let subkey = state.squeeze()?;
+    /// let subkey = state.squeeze(32)?;
     /// ```
     ///
     /// - **Key derivation using a XOF**
@@ -192,8 +192,8 @@ interface symmetric {
     /// let key = SymmetricKey::import("BLAKE3", b"key")?;
     /// let state = SymmetricState::open("BLAKE3", Some(&key), None)?;
     /// state.absorb(b"context")?;
-    /// let subkey1 = state.squeeze()?;
-    /// let subkey2 = state.squeeze()?;
+    /// let subkey1 = state.squeeze(32)?;
+    /// let subkey2 = state.squeeze(32)?;
     /// ```
     ///
     /// - **Password hashing**
@@ -245,8 +245,8 @@ interface symmetric {
     /// state.absorb(b"data")?;
     /// let ciphertext_and_tag = state.encrypt(b"abcd")?;
     /// state.absorb(b"more data")?;
-    /// let out = state.squeeze()?;
-    /// let out2 = state.squeeze()?;
+    /// let out = state.squeeze(32)?;
+    /// let out2 = state.squeeze(32)?;
     /// state.ratchet()?;
     /// state.absorb(b"more data")?;
     /// let next_key = state.squeeze_key("XOODYAK-128")?;
@@ -291,7 +291,9 @@ interface symmetric {
 
     /// Squeeze bytes from the state.
     ///
-    /// - **Hash functions:** this tries to output an `out_len` bytes digest from the absorbed data. The hash function output will be truncated if necessary. If the requested size is too large, the `invalid_len` error code is returned.
+    /// `out-len` is the number of bytes to squeeze.
+    ///
+    /// - **Hash functions:** this tries to output an `out-len` bytes digest from the absorbed data. The hash function output will be truncated if necessary. If the requested size is too large, the `invalid_length` error code is returned.
     /// - **Key derivation functions:** : outputs an arbitrary-long derived key.
     /// - **RNGs, DRBGs, stream ciphers:**: outputs arbitrary-long data.
     /// - **Stateful hash objects, permutation-based constructions:** squeeze.
@@ -300,7 +302,7 @@ interface symmetric {
     ///
     /// For password-stretching functions, the function may return `in_progress`.
     /// In that case, the guest should retry with the same parameters until the function completes.
-    squeeze: func() -> result<list<u8>, crypto-errno>;
+    squeeze: func(out-len: size) -> result<list<u8>, crypto-errno>;
 
     /// Compute and return a tag for all the data injected into the state so far.
     ///

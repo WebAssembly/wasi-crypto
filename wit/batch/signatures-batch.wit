@@ -40,11 +40,11 @@ interface signatures-batch {
   /// ```rust
   /// let kp = SignatureKeypair::import("Ed25519", encoded_keypair, KeypairEncoding::Raw)?;
   ///
-  /// let state1 = SignatureState::open(&kp)?;
+  /// let state1 = SignatureState::open(&kp, None)?;
   /// state1.update(b"message part 1")?;
   /// state1.update(b"message part 2")?;
   ///
-  /// let state2 = SignatureState::open(&kp)?;
+  /// let state2 = SignatureState::open(&kp, None)?;
   /// state2.update(b"message part 1")?;
   /// state2.update(b"message part 2")?;
   ///
@@ -80,11 +80,11 @@ interface signatures-batch {
   /// ```rust
   /// let pk = SignaturePublickey::import("Ed25519", encoded_pk, PublickeyEncoding::Raw)?;
   ///
-  /// let state1 = SignatureVerificationState::open(&pk)?;
+  /// let state1 = SignatureVerificationState::open(&pk, None)?;
   /// state1.update(b"message part 1")?;
   /// state1.update(b"message part 2")?;
   ///
-  /// let state2 = SignatureVerificationState::open(&pk)?;
+  /// let state2 = SignatureVerificationState::open(&pk, None)?;
   /// state2.update(b"message part 1")?;
   /// state2.update(b"message part 2")?;
   ///

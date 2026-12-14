@@ -1,11 +1,11 @@
 package wasi:crypto@0.12.0;
 
 interface signatures-batch {
-  use common.{array-output, crypto-errno};
+  use common.{crypto-errno};
   use signatures.{signature-verification-state, signature, signature-state};
 
-  /// The result of a signature sign operation. A pair of the signature and an error code.
-  type signature-sign-result = tuple<array-output, crypto-errno>;
+  /// The result of a signature sign operation: a signature, or the reason why it could not be computed.
+  type signature-sign-result = result<signature, crypto-errno>;
 
   /// A list of signature_sign results.
   type signature-results = list<signature-sign-result>;
@@ -31,10 +31,9 @@ interface signatures-batch {
   ///  - `not_implemented`: Batch functionality is not supported.
   ///  - `unsupported_feature`: Inconsistent operations within the batch, e.g. not all operations in the batch use the same algorithm.
   ///
-  /// If the batch was processed, the result of each operation in the batch
-  /// is a pair of a `crypto-errno` error code and a signature. The error code
-  /// indicates if that operation succeeded or failed. The signature is only
-  /// valid if the error code indicates success.
+  /// If the batch was processed, there is one result for every state, in the
+  /// same order. Each of them is either a signature, or the `crypto-errno`
+  /// error code of the operation that failed.
   ///
   /// Example usage:
   ///
@@ -50,8 +49,10 @@ interface signatures-batch {
   /// state2.update(b"message part 2")?;
   ///
   /// let results = batch_signature_state_sign(&[&state1, &state2])?;
-  /// for (encoded_signature, status) in results {
-  ///     // `encoded_signature` is only valid if `status` is `CryptoErrno::Success`.
+  ///
+  /// for result in results {
+  ///     let signature = result?;
+  ///     let raw_signature = signature.export(SignatureEncoding::Raw)?;
   /// }
   /// ```
   batch-signature-state-sign: func(states: list<borrow<signature-state>>) -> result<signature-results, crypto-errno>;

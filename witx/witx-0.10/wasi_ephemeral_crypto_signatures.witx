@@ -39,7 +39,7 @@
     ;;; Example usage:
     ;;;
     ;;; ```rust
-    ;;; let signature_handle = ctx.signature_import("ECDSA_P256_SHA256", SignatureEncoding::DER, encoded)?;
+    ;;; let signature_handle = ctx.signature_import("ECDSA_P256_SHA256", encoded, SignatureEncoding::Der)?;
     ;;; ```
     (@interface func (export "signature_import")
         (param $algorithm string)
@@ -70,6 +70,36 @@
         (result $error (expected $signature_state (error $crypto_errno)))
     )
 
+    ;;; Create a new state to collect data to compute a signature on, with a set of options.
+    ;;;
+    ;;; This function behaves like `signature_state_open()`, but also accepts parameters that are bound to the signature, such as a context string.
+    ;;;
+    ;;; The options set must have been created with `options_open()` for the `signatures` algorithm type, or the function returns `invalid_handle`.
+    ;;; Options are copied when the state is created, so the options set can be modified, reused or closed afterwards.
+    ;;;
+    ;;; The `context` option sets the context string of algorithms that support one, such as ML-DSA and SLH-DSA.
+    ;;; When that option is not set, these algorithms use an empty context, which is also what `signature_state_open()` does.
+    ;;;
+    ;;; The function returns `unsupported_option` if an option is set that the algorithm of the key pair doesn't support.
+    ;;; In particular, a context is never silently ignored.
+    ;;; It returns `invalid_length` if the context is longer than what the algorithm allows.
+    ;;;
+    ;;; Example usage - signature creation with a context
+    ;;;
+    ;;; ```rust
+    ;;; let options_handle = ctx.options_open(AlgorithmType::Signatures)?;
+    ;;; ctx.options_set(options_handle, "context", b"example.com/invoices/v1")?;
+    ;;; let state_handle = ctx.signature_state_open_with_options(kp_handle, options_handle)?;
+    ;;; ctx.options_close(options_handle)?;
+    ;;; ctx.signature_state_update(state_handle, b"message")?;
+    ;;; let sig_handle = ctx.signature_state_sign(state_handle)?;
+    ;;; ```
+    (@interface func (export "signature_state_open_with_options")
+        (param $kp $signature_keypair)
+        (param $options $options)
+        (result $error (expected $signature_state (error $crypto_errno)))
+    )
+
     ;;; Absorb data into the signature state.
     ;;;
     ;;; This function may return `unsupported_feature` if the selected algorithm doesn't support incremental updates.
@@ -83,9 +113,12 @@
     ;;; Compute a signature for all the data collected up to that point.
     ;;;
     ;;; The function can be called multiple times for incremental signing.
+    ;;;
+    ;;; Signatures may be randomized: signing the same data twice doesn't necessarily return the same signature.
+    ;;; The function returns `rng_error` if random bytes are needed and the host cannot get them.
     (@interface func (export "signature_state_sign")
         (param $state $signature_state)
-        (result $error (expected $array_output (error $crypto_errno)))
+        (result $error (expected $signature (error $crypto_errno)))
     )
 
     ;;; Destroy a signature state.
@@ -118,6 +151,29 @@
         (result $error (expected $signature_verification_state (error $crypto_errno)))
     )
 
+    ;;; Create a new state to collect data to verify a signature on, with a set of options.
+    ;;;
+    ;;; This is the verification counterpart of `signature_state_open_with_options()`, and it accepts the same options and returns the same errors.
+    ;;;
+    ;;; A signature only verifies if the options match the ones it was created with.
+    ;;; A different context makes the verification fail the same way a different message would.
+    ;;;
+    ;;; Example usage - signature verification with a context
+    ;;;
+    ;;; ```rust
+    ;;; let options_handle = ctx.options_open(AlgorithmType::Signatures)?;
+    ;;; ctx.options_set(options_handle, "context", b"example.com/invoices/v1")?;
+    ;;; let state_handle = ctx.signature_verification_state_open_with_options(pk_handle, options_handle)?;
+    ;;; ctx.options_close(options_handle)?;
+    ;;; ctx.signature_verification_state_update(state_handle, b"message")?;
+    ;;; ctx.signature_verification_state_verify(state_handle, signature_handle)?;
+    ;;; ```
+    (@interface func (export "signature_verification_state_open_with_options")
+        (param $kp $signature_publickey)
+        (param $options $options)
+        (result $error (expected $signature_verification_state (error $crypto_errno)))
+    )
+
     ;;; Absorb data into the signature verification state.
     ;;;
     ;;; This function may return `unsupported_feature` if the selected algorithm doesn't support incremental updates.
@@ -132,7 +188,9 @@
     ;;;
     ;;; The state is not closed and can absorb more data to allow for incremental verification.
     ;;;
-    ;;; The function returns `invalid_signature` if the signature doesn't appear to be valid.
+    ;;; The function returns `verification_failed` if the signature doesn't verify for that data.
+    ;;;
+    ;;; It returns `invalid_signature` if the signature cannot be valid for that key whatever the data is, for example because it was imported for a different algorithm.
     (@interface func (export "signature_verification_state_verify")
         (param $state $signature_verification_state)
         (param $signature $signature)

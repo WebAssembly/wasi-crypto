@@ -16,18 +16,13 @@ interface signatures-batch {
   /// Used with batch_signature_state_verify().
   type signature-verification-input = tuple<borrow<signature-verification-state>, borrow<signature>>;
 
-  type signature-verification-results = list<crypto-errno>;
+  type signature-verification-results = list<result<_, crypto-errno>>;
 
   /// Compute a batch of signatures.
   ///
   /// This is a batch version of the `signature-state.sign` operation and is an extension of the `signatures` interface.
   ///
-  /// The batch operation returns an error code of type `crypto-errno` that
-  /// indicates if the batch was processed or if the batch could not be
-  /// processed.
-  ///
-  /// Batch processing error codes:
-  ///  - `success`: Batch was processed. The status of each operation is indicated in the results list.
+  /// The function returns an error code if the batch could not be processed:
   ///  - `not_implemented`: Batch functionality is not supported.
   ///  - `unsupported_feature`: Inconsistent operations within the batch, e.g. not all operations in the batch use the same algorithm.
   ///
@@ -62,18 +57,14 @@ interface signatures-batch {
   /// This is a batch version of the `signature-verification-state.verify` operation and is
   /// an extension of the `signatures` interface.
   ///
-  /// The batch operation returns an error code of type `crypto-errno` that
-  /// indicates if the batch was processed (`success`) or if the batch could
-  /// not be processed.
-  ///
-  /// Batch processing failure cases are:
+  /// The function returns an error code if the batch could not be processed:
   ///  - `not_implemented`: Batch functionality is not supported.
   ///  - `unsupported_feature`: Inconsistent operations within the batch, e.g. not all operations in the batch use the same algorithm.
   ///
-  /// If the batch was processed, a list of verification results is produced.
-  /// Each entry in the input list has a corresponding error state returned
-  /// in the verification results list to indicate if the verification
-  /// succeeded or encountered an error.
+  /// If the batch was processed, there is one result for every entry of the
+  /// input list, in the same order. Each of them indicates if the
+  /// verification succeeded, or holds the `crypto-errno` error code of the
+  /// operation that failed.
   ///
   /// Example usage:
   ///

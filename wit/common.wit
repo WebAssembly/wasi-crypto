@@ -5,15 +5,7 @@ interface common {
   type key-id = list<u8>;
 
   /// Error codes.
-  variant crypto-errno {
-    /// Operation succeeded.
-    success,
-
-    /// An error occurred during a conversion from a host type to a guest type.
-    ///
-    /// Only an internal bug can throw this error.
-    guest-error,
-
+  enum crypto-errno {
     /// The requested operation is valid, but not implemented by the host.
     not-implemented,
 
@@ -66,12 +58,6 @@ interface common {
     ///
     /// Unlike `verification_failed`, this error code is returned when the signature cannot possibly verify for any input.
     invalid-signature,
-
-    /// An attempt was made to close a handle that was already closed.
-    closed,
-
-    /// A function was called with an unassigned handle, a closed handle, or handle of an unexpected type.
-    invalid-handle,
 
     /// The host needs to copy data to a guest-allocated buffer, but that buffer is too small.
     overflow,

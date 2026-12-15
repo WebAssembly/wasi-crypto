@@ -1,7 +1,7 @@
 package wasi:crypto@0.13.0;
 
 interface signatures {
-  use common.{crypto-errno, array-output, keypair-encoding, publickey-encoding, secretkey-encoding};
+  use common.{crypto-errno, keypair-encoding, publickey-encoding, secretkey-encoding};
 
   /// Encoding to use for importing or exporting a signature.
   enum signature-encoding {
@@ -88,7 +88,7 @@ interface signatures {
     /// Export a key pair as the given encoding format.
     ///
     /// May return `prohibited_operation` if this operation is denied or `unsupported_encoding` if the encoding is not supported.
-    %export: func(encoding: keypair-encoding) -> result<array-output, crypto-errno>;
+    %export: func(encoding: keypair-encoding) -> result<list<u8>, crypto-errno>;
 
     /// Get the public key of a key pair.
     publickey: func() -> result<signature-publickey, crypto-errno>;
@@ -120,7 +120,7 @@ interface signatures {
     /// Export a public key as the given encoding format.
     ///
     /// May return `unsupported_encoding` if the encoding is not supported.
-    %export: func(encoding: publickey-encoding) -> result<array-output, crypto-errno>;
+    %export: func(encoding: publickey-encoding) -> result<list<u8>, crypto-errno>;
 
     /// Check that a public key is valid and in canonical form.
     ///
@@ -144,7 +144,7 @@ interface signatures {
     /// Export a secret key as the given encoding format.
     ///
     /// May return `unsupported_encoding` if the encoding is not supported.
-    %export: func(encoding: secretkey-encoding) -> result<array-output, crypto-errno>;
+    %export: func(encoding: secretkey-encoding) -> result<list<u8>, crypto-errno>;
   }
 
   /// A signature.
@@ -169,7 +169,7 @@ interface signatures {
     /// This function exports a signature object using the specified encoding.
     ///
     /// May return `unsupported_encoding` if the signature cannot be encoded into the given format.
-    %export: func(encoding: signature-encoding) -> result<array-output, crypto-errno>;
+    %export: func(encoding: signature-encoding) -> result<list<u8>, crypto-errno>;
   }
 
   /// A state to absorb data to be signed.
@@ -202,7 +202,7 @@ interface signatures {
     /// state.update(b"message part 1")?;
     /// state.update(b"message part 2")?;
     /// let signature = state.sign()?;
-    /// let raw_signature = ArrayOutput::pull(signature.export(SignatureEncoding::Raw)?)?;
+    /// let raw_signature = signature.export(SignatureEncoding::Raw)?;
     /// ```
     ///
     /// Example usage - signature creation with a context

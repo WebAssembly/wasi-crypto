@@ -1,7 +1,7 @@
 package wasi:crypto@0.13.0;
 
 interface symmetric {
-  use common.{crypto-errno, size, array-output, %u64};
+  use common.{crypto-errno, size, %u64};
 
   /// A set of options for symmetric operations.
   ///
@@ -73,7 +73,7 @@ interface symmetric {
     /// This is mainly useful to export a managed key.
     ///
     /// May return `prohibited_operation` if this operation is denied.
-    %export: func() -> result<array-output, crypto-errno>;
+    %export: func() -> result<list<u8>, crypto-errno>;
   }
 
   /// Symmetric key index, only required by the Interface Types translation layer.

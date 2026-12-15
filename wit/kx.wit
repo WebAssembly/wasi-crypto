@@ -1,7 +1,7 @@
 package wasi:crypto@0.13.0;
 
 interface kx {
-  use common.{crypto-errno, array-output, keypair-encoding, publickey-encoding, secretkey-encoding};
+  use common.{crypto-errno, keypair-encoding, publickey-encoding, secretkey-encoding};
 
   /// A set of options for key exchange algorithms.
   ///
@@ -74,7 +74,7 @@ interface kx {
     /// Export a key pair as the given encoding format.
     ///
     /// May return `prohibited_operation` if this operation is denied or `unsupported_encoding` if the encoding is not supported.
-    %export: func(encoding: keypair-encoding) -> result<array-output, crypto-errno>;
+    %export: func(encoding: keypair-encoding) -> result<list<u8>, crypto-errno>;
 
     /// Get the public key of a key pair.
     publickey: func() -> result<kx-publickey, crypto-errno>;
@@ -100,7 +100,7 @@ interface kx {
     /// Export a public key as the given encoding format.
     ///
     /// May return `unsupported_encoding` if the encoding is not supported.
-    %export: func(encoding: publickey-encoding) -> result<array-output, crypto-errno>;
+    %export: func(encoding: publickey-encoding) -> result<list<u8>, crypto-errno>;
 
     /// Check that a public key is valid and in canonical form.
     ///
@@ -115,7 +115,7 @@ interface kx {
     /// If a selected algorithm doesn't support it, `invalid_operation` is returned.
     ///
     /// On success, both the shared secret and its encrypted version are returned.
-    encapsulate: func() -> result<tuple<array-output, array-output>, crypto-errno>;
+    encapsulate: func() -> result<tuple<list<u8>, list<u8>>, crypto-errno>;
   }
 
   /// A secret key, for key exchange mechanisms.
@@ -138,7 +138,7 @@ interface kx {
     /// Export a secret key as the given encoding format.
     ///
     /// May return `unsupported_encoding` if the encoding is not supported.
-    %export: func(encoding: secretkey-encoding) -> result<array-output, crypto-errno>;
+    %export: func(encoding: secretkey-encoding) -> result<list<u8>, crypto-errno>;
 
     /// Perform a simple Diffie-Hellman key exchange.
     ///
@@ -146,11 +146,11 @@ interface kx {
     /// The algorithm also has to support this kind of key exchange. If this is not the case, the `invalid_operation` error is returned.
     ///
     /// Otherwise, a raw shared key is returned, and can be imported as a symmetric key.
-    dh: func(pk: borrow<kx-publickey>) -> result<array-output, crypto-errno>;
+    dh: func(pk: borrow<kx-publickey>) -> result<list<u8>, crypto-errno>;
 
     /// Decapsulate an encapsulated secret created with `kx-publickey.encapsulate()`
     ///
     /// Return the secret, or `verification_failed` on error.
-    decapsulate: func(encapsulated-secret: list<u8>) -> result<array-output, crypto-errno>;
+    decapsulate: func(encapsulated-secret: list<u8>) -> result<list<u8>, crypto-errno>;
   }
 }

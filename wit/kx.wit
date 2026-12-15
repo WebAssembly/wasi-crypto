@@ -1,5 +1,6 @@
 package wasi:crypto@0.13.0;
 
+/// Key exchange operations.
 interface kx {
   use common.{crypto-errno, keypair-encoding, publickey-encoding, secretkey-encoding};
 
@@ -61,14 +62,16 @@ interface kx {
 
     /// Import a key pair.
     ///
-    /// This function creates a `keypair` object from existing material.
+    /// This function creates a `kx-keypair` object from existing material.
     ///
-    /// It may return `unsupported_algorithm` if the encoding scheme is not supported, or `invalid_key` if the key cannot be decoded.
+    /// It may return `unsupported_encoding` if the encoding scheme is not supported, or `invalid_key` if the key cannot be decoded.
     ///
     /// The function may also return `unsupported_algorithm` if the algorithm is not supported by the host.
     %import: static func(algorithm: string, encoded: list<u8>, encoding: keypair-encoding) -> result<kx-keypair, crypto-errno>;
 
     /// Create a key pair from a public key and a secret key.
+    ///
+    /// The function returns `incompatible_keys` if the keys were created for incompatible algorithms.
     from-pk-and-sk: static func(publickey: borrow<kx-publickey>, secretkey: borrow<kx-secretkey>) -> result<kx-keypair, crypto-errno>;
 
     /// Export a key pair as the given encoding format.
@@ -148,7 +151,7 @@ interface kx {
     /// Otherwise, a raw shared key is returned, and can be imported as a symmetric key.
     dh: func(pk: borrow<kx-publickey>) -> result<list<u8>, crypto-errno>;
 
-    /// Decapsulate an encapsulated secret created with `kx-publickey.encapsulate()`
+    /// Decapsulate an encapsulated secret created with `kx-publickey.encapsulate()`.
     ///
     /// Return the secret, or `verification_failed` on error.
     decapsulate: func(encapsulated-secret: list<u8>) -> result<list<u8>, crypto-errno>;

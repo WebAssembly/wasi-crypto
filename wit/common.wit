@@ -77,7 +77,7 @@ interface common {
     /// This is returned by symmetric operations.
     ///
     /// Many hash functions, in particular, do not support keys without being used in particular constructions.
-    /// Blindly ignoring a key provided by mistake while trying to open a context for such as function could cause serious security vulnerabilities.
+    /// Blindly ignoring a key provided by mistake while trying to open a context for such a function could cause serious security vulnerabilities.
     ///
     /// These functions must refuse to create the context and return this error instead.
     key-not-supported,
@@ -140,6 +140,7 @@ interface common {
     /// A managed key or secret expired and cannot be used any more.
     expired,
   }
+
   /// Encoding to use for importing or exporting a key pair.
   enum keypair-encoding {
     /// Raw bytes.

@@ -1,5 +1,6 @@
 package wasi:crypto@0.13.0;
 
+/// Digital signatures.
 interface signatures {
   use common.{crypto-errno, keypair-encoding, publickey-encoding, secretkey-encoding};
 
@@ -69,9 +70,9 @@ interface signatures {
 
     /// Import a key pair.
     ///
-    /// This function creates a `keypair` object from existing material.
+    /// This function creates a `signature-keypair` object from existing material.
     ///
-    /// It may return `unsupported_algorithm` if the encoding scheme is not supported, or `invalid_key` if the key cannot be decoded.
+    /// It may return `unsupported_encoding` if the encoding scheme is not supported, or `invalid_key` if the key cannot be decoded.
     ///
     /// The function may also return `unsupported_algorithm` if the algorithm is not supported by the host.
     ///
@@ -83,6 +84,8 @@ interface signatures {
     %import: static func(algorithm: string, encoded: list<u8>, encoding: keypair-encoding) -> result<signature-keypair, crypto-errno>;
 
     /// Create a key pair from a public key and a secret key.
+    ///
+    /// The function returns `incompatible_keys` if the keys were created for incompatible algorithms.
     from-pk-and-sk: static func(publickey: borrow<signature-publickey>, secretkey: borrow<signature-secretkey>) -> result<signature-keypair, crypto-errno>;
 
     /// Export a key pair as the given encoding format.
@@ -174,7 +177,7 @@ interface signatures {
 
   /// A state to absorb data to be signed.
   ///
-  /// After a signature has been computed or verified, the state remains valid for further operations.
+  /// After a signature has been computed, the state remains valid for further operations.
   ///
   /// A subsequent signature would sign all the data accumulated since the creation of the state object.
   resource signature-state {
@@ -182,7 +185,7 @@ interface signatures {
     ///
     /// This function allows data to be signed to be supplied in a streaming fashion.
     ///
-    /// The state is not closed and can be used after a signature has been computed, allowing incremental updates by calling `signature-state.update()` again afterwards.
+    /// The state is not consumed and can be used after a signature has been computed, allowing incremental updates by calling `signature-state.update()` again afterwards.
     ///
     /// An options set can be given to set parameters that are bound to the signature, such as a context string.
     /// Options are copied when the state is created, so the options set can be modified or reused afterwards.
@@ -236,9 +239,9 @@ interface signatures {
   resource signature-verification-state {
     /// Create a new state to collect data to verify a signature on.
     ///
-    /// This is the verification counterpart of `signature_state`.
+    /// This is the verification counterpart of `signature-state`.
     ///
-    /// Data can be injected using `signature-verification-state.update()`, and the state is not closed after a verification, allowing incremental verification.
+    /// Data can be injected using `signature-verification-state.update()`, and the state is not consumed by a verification, allowing incremental verification.
     ///
     /// The function accepts the same options as `signature-state.open()`, and returns the same errors for them.
     /// A signature only verifies if the options match the ones it was created with.
@@ -262,7 +265,7 @@ interface signatures {
 
     /// Check that the given signature verifies for the data collected up to that point.
     ///
-    /// The state is not closed and can absorb more data to allow for incremental verification.
+    /// The state is not consumed and can absorb more data to allow for incremental verification.
     ///
     /// The function returns `verification_failed` if the signature doesn't verify for that data.
     ///

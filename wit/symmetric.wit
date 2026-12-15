@@ -1,5 +1,6 @@
 package wasi:crypto@0.13.0;
 
+/// Symmetric operations.
 interface symmetric {
   use common.{crypto-errno, size};
 
@@ -52,7 +53,7 @@ interface symmetric {
   ///
   /// The key can be imported from raw bytes, or can be a reference to a managed key.
   ///
-  /// If it was imported, the host will wipe it from memory as soon as the handle is closed.
+  /// If it was imported, the host will wipe it from memory as soon as the handle is dropped.
   resource symmetric-key {
     /// Generate a new symmetric key for a given algorithm.
     ///
@@ -78,12 +79,10 @@ interface symmetric {
 
   /// A state to perform symmetric operations.
   ///
-  /// The state is not reset nor invalidated after an option has been performed.
+  /// The state is not reset nor invalidated after an operation has been performed.
   /// Incremental updates and sessions are thus supported.
   resource symmetric-state {
     /// Create a new state to absorb and produce data using symmetric operations.
-    ///
-    /// The state remains valid after every operation in order to support incremental updates.
     ///
     /// The function has two optional parameters: a key and an options set.
     ///
@@ -243,16 +242,16 @@ interface symmetric {
 
     /// Retrieve a parameter from the current state.
     ///
-    /// In particular, `symmetric-state.options-get("nonce")` can be used to get a nonce that as automatically generated.
+    /// In particular, `symmetric-state.options-get("nonce")` can be used to get a nonce that was automatically generated.
     ///
-    /// The function may return `options_not_set` if an option was not set, which is different from an empty value.
+    /// The function may return `option_not_set` if an option was not set, which is different from an empty value.
     ///
     /// It may also return `unsupported_option` if the option doesn't exist for the chosen algorithm.
     options-get: func(name: string) -> result<list<u8>, crypto-errno>;
 
     /// Retrieve an integer parameter from the current state.
     ///
-    /// The function may return `options_not_set` if an option was not set.
+    /// The function may return `option_not_set` if an option was not set.
     ///
     /// It may also return `unsupported_option` if the option doesn't exist for the chosen algorithm.
     options-get-u64: func(name: string) -> result<u64, crypto-errno>;
@@ -281,8 +280,8 @@ interface symmetric {
     /// `out-len` is the number of bytes to squeeze.
     ///
     /// - **Hash functions:** this tries to output an `out-len` bytes digest from the absorbed data. The hash function output will be truncated if necessary. If the requested size is too large, the `invalid_length` error code is returned.
-    /// - **Key derivation functions:** : outputs an arbitrary-long derived key.
-    /// - **RNGs, DRBGs, stream ciphers:**: outputs arbitrary-long data.
+    /// - **Key derivation functions:** outputs an arbitrary-long derived key.
+    /// - **RNGs, DRBGs, stream ciphers:** outputs arbitrary-long data.
     /// - **Stateful hash objects, permutation-based constructions:** squeeze.
     ///
     /// Other kinds of algorithms may return `invalid_operation` instead.
@@ -313,19 +312,17 @@ interface symmetric {
 
     /// Return the maximum length of an authentication tag for the current algorithm.
     ///
-    /// This allows guests to compute the size required to store a ciphertext along with its authentication tag.
+    /// This allows guests to compute the maximum length of a ciphertext along with its authentication tag.
     ///
     /// The returned length may include the encryption mode's padding requirements in addition to the actual tag.
     ///
-    /// For an encryption operation, the size of the output buffer should be `input_len + symmetric-state.max-tag-len()`.
-    ///
-    /// For a decryption operation, the size of the buffer that will store the decrypted data must be `ciphertext_len - symmetric-state.max-tag-len()`.
+    /// The output of `symmetric-state.encrypt()` is at most `symmetric-state.max-tag-len()` bytes longer than its input.
     max-tag-len: func() -> result<size, crypto-errno>;
 
     /// Encrypt data with an attached tag.
     ///
-    /// - **Stream cipher:** adds the input to the stream cipher output. `out_len` and `data_len` can be equal, as no authentication tags will be added.
-    /// - **AEAD:** encrypts `data` into `out`, including the authentication tag to the output. Additional data must have been previously absorbed using `symmetric-state.absorb()`. The `symmetric-state.max-tag-len()` function can be used to retrieve the overhead of adding the tag, as well as padding if necessary.
+    /// - **Stream cipher:** adds the input to the stream cipher output. The output is as long as the input, as no authentication tags will be added.
+    /// - **AEAD:** encrypts `data` and appends the authentication tag to the output. Additional data must have been previously absorbed using `symmetric-state.absorb()`. The `symmetric-state.max-tag-len()` function can be used to retrieve the overhead of adding the tag, as well as padding if necessary.
     /// - **SHOE, Xoodyak, Strobe:** encrypts data, squeezes a tag and appends it to the output.
     ///
     /// The function returns the ciphertext along with the tag.
@@ -336,7 +333,7 @@ interface symmetric {
     /// Encrypt data, with a detached tag.
     ///
     /// - **Stream cipher:** returns `invalid_operation` since stream ciphers do not include authentication tags.
-    /// - **AEAD:** encrypts `data` into `out` and returns the tag separately. Additional data must have been previously absorbed using `symmetric-state.absorb()`. The output and input buffers must be of the same length.
+    /// - **AEAD:** encrypts `data` and returns the tag separately. Additional data must have been previously absorbed using `symmetric-state.absorb()`. The ciphertext is as long as the input.
     /// - **SHOE, Xoodyak, Strobe:** encrypts data and squeezes a tag.
     ///
     /// The function returns the ciphertext and tag.
@@ -344,9 +341,11 @@ interface symmetric {
     /// `invalid_operation` is returned for algorithms not supporting encryption.
     encrypt-detached: func(data: list<u8>) -> result<tuple<list<u8>, symmetric-tag>, crypto-errno>;
 
-    /// - **Stream cipher:** adds the input to the stream cipher output. `out_len` and `data_len` can be equal, as no authentication tags will be added.
-    /// - **AEAD:** decrypts `data` into `out`. Additional data must have been previously absorbed using `symmetric-state.absorb()`.
-    /// - **SHOE, Xoodyak, Strobe:** decrypts data, squeezes a tag and verify that it matches the one that was appended to the ciphertext.
+    /// Decrypt data with an attached tag.
+    ///
+    /// - **Stream cipher:** adds the input to the stream cipher output. The output is as long as the input, as no authentication tags will be added.
+    /// - **AEAD:** decrypts `data`. Additional data must have been previously absorbed using `symmetric-state.absorb()`.
+    /// - **SHOE, Xoodyak, Strobe:** decrypts data, squeezes a tag and verifies that it matches the one that was appended to the ciphertext.
     ///
     /// `out-len` is the expected length of the plaintext. It must equal `data.len() - tag_len`, where
     /// `tag_len` is the length of the authentication tag appended to the ciphertext. This parameter is
@@ -358,20 +357,22 @@ interface symmetric {
     ///
     /// `invalid_tag` is returned if the tag didn't verify.
     ///
-    /// `invalid_operation` is returned for algorithms not supporting encryption.
+    /// `invalid_operation` is returned for algorithms not supporting decryption.
     decrypt: func(data: list<u8>, out-len: size) -> result<list<u8>, crypto-errno>;
 
-    /// - **Stream cipher:** returns `invalid_operation` since stream ciphers do not include authentication tags.
-    /// - **AEAD:** decrypts `data` into `out`. Additional data must have been previously absorbed using `symmetric-state.absorb()`.
-    /// - **SHOE, Xoodyak, Strobe:** decrypts data, squeezes a tag and verify that it matches the expected one.
+    /// Decrypt data, with a detached tag.
     ///
-    /// `raw_tag` is the expected tag, as raw bytes.
+    /// - **Stream cipher:** returns `invalid_operation` since stream ciphers do not include authentication tags.
+    /// - **AEAD:** decrypts `data`. Additional data must have been previously absorbed using `symmetric-state.absorb()`.
+    /// - **SHOE, Xoodyak, Strobe:** decrypts data, squeezes a tag and verifies that it matches the expected one.
+    ///
+    /// `raw-tag` is the expected tag, as raw bytes.
     ///
     /// The function returns the decrypted message.
     ///
     /// `invalid_tag` is returned if the tag verification failed.
     ///
-    /// `invalid_operation` is returned for algorithms not supporting encryption.
+    /// `invalid_operation` is returned for algorithms not supporting decryption.
     decrypt-detached: func(data: list<u8>, raw-tag: list<u8>) -> result<list<u8>, crypto-errno>;
 
     /// Make it impossible to recover the previous state.
@@ -390,7 +391,7 @@ interface symmetric {
   ///
   /// This object type can't be directly created from raw bytes. They are only returned by functions computing MACs.
   ///
-  /// The host is responsible for securely wiping them from memory on close.
+  /// The host is responsible for securely wiping them from memory when the handle is dropped.
   resource symmetric-tag {
     /// Return the length of an authentication tag.
     ///

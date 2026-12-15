@@ -1,5 +1,6 @@
 package wasi:crypto@0.13.0;
 
+/// Digital Signature Batch Operations
 interface signatures-batch {
   use common.{crypto-errno};
   use signatures.{signature-verification-state, signature, signature-state};

@@ -1,4 +1,4 @@
-package wasi:crypto@0.12.0;
+package wasi:crypto@0.13.0;
 
 world imports {
     import common;

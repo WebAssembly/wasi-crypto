@@ -1,7 +1,8 @@
-package wasi:crypto@0.11.0;
+package wasi:crypto@0.12.0;
 
-interface wasi-ephemeral-crypto-signatures-batch {
-  use wasi-ephemeral-crypto-common.{crypto-errno, signature-verification-state, signature, signature-state};
+interface signatures-batch {
+  use common.{crypto-errno};
+  use signatures.{signature-verification-state, signature, signature-state};
 
   /// The result of a signature sign operation: a signature, or the reason why it could not be computed.
   type signature-sign-result = result<signature, crypto-errno>;
@@ -19,9 +20,9 @@ interface wasi-ephemeral-crypto-signatures-batch {
 
   /// Compute a batch of signatures.
   ///
-  /// This is a batch version of the signature_state_sign operation and is an extension of the wasi_ephemeral_crypto_signatures module.
+  /// This is a batch version of the `signature-state.sign` operation and is an extension of the `signatures` interface.
   ///
-  /// The batch operation returns an error code of type $crypto_errno that
+  /// The batch operation returns an error code of type `crypto-errno` that
   /// indicates if the batch was processed or if the batch could not be
   /// processed.
   ///
@@ -31,41 +32,37 @@ interface wasi-ephemeral-crypto-signatures-batch {
   ///  - `unsupported_feature`: Inconsistent operations within the batch, e.g. not all operations in the batch use the same algorithm.
   ///
   /// If the batch was processed, there is one result for every state, in the
-  /// same order. Each of them is either a signature, or the $crypto_errno
+  /// same order. Each of them is either a signature, or the `crypto-errno`
   /// error code of the operation that failed.
   ///
   /// Example usage:
   ///
   /// ```rust
-  /// let kp_handle = keypair_import(AlgorithmType::Signatures, "Ed25519", encoded, KeypairEncoding::Raw)?;
+  /// let kp = SignatureKeypair::import("Ed25519", encoded_keypair, KeypairEncoding::Raw)?;
   ///
-  /// let mut state_handles = Vec::new();
+  /// let state1 = SignatureState::open(&kp, None)?;
+  /// state1.update(b"message part 1")?;
+  /// state1.update(b"message part 2")?;
   ///
-  /// let state_handle = signature_state_open(kp_handle, None)?;
-  /// signature_state_update(state_handle, b"message part 1")?;
-  /// signature_state_update(state_handle, b"message part 2")?;
-  /// state_handles.push(state_handle);
+  /// let state2 = SignatureState::open(&kp, None)?;
+  /// state2.update(b"message part 1")?;
+  /// state2.update(b"message part 2")?;
   ///
-  /// let state_handle = signature_state_open(kp_handle, None)?;
-  /// signature_state_update(state_handle, b"message part 1")?;
-  /// signature_state_update(state_handle, b"message part 2")?;
-  /// state_handles.push(state_handle);
-  ///
-  /// let results = batch_signature_state_sign(state_handles)?;
+  /// let results = batch_signature_state_sign(&[&state1, &state2])?;
   ///
   /// for result in results {
-  ///     let sig_handle = result?;
-  ///     let raw_sig = signature_export(sig_handle, SignatureEncoding::Raw)?;
+  ///     let signature = result?;
+  ///     let raw_signature = signature.export(SignatureEncoding::Raw)?;
   /// }
   /// ```
   batch-signature-state-sign: func(states: list<borrow<signature-state>>) -> result<signature-results, crypto-errno>;
 
   /// Verify a batch of signatures.
   ///
-  /// This is a batch version of the signature_verification_state_verify operation and is
-  /// an extension of the wasi_ephemeral_crypto_signatures module.
+  /// This is a batch version of the `signature-verification-state.verify` operation and is
+  /// an extension of the `signatures` interface.
   ///
-  /// The batch operation returns an error code of type $crypto_errno that
+  /// The batch operation returns an error code of type `crypto-errno` that
   /// indicates if the batch was processed (`success`) or if the batch could
   /// not be processed.
   ///
@@ -81,21 +78,17 @@ interface wasi-ephemeral-crypto-signatures-batch {
   /// Example usage:
   ///
   /// ```rust
-  /// let pk_handle = publickey_import(AlgorithmType::Signatures, "Ed25519", encoded, PublicKeyEncoding::Raw)?;
+  /// let pk = SignaturePublickey::import("Ed25519", encoded_pk, PublickeyEncoding::Raw)?;
   ///
-  /// let mut batch = Vec::new();
+  /// let state1 = SignatureVerificationState::open(&pk, None)?;
+  /// state1.update(b"message part 1")?;
+  /// state1.update(b"message part 2")?;
   ///
-  /// let state_handle = signature_verification_state_open(pk_handle, None)?;
-  /// signature_verification_state_update(state_handle, b"message part 1")?;
-  /// signature_verification_state_update(state_handle, b"message part 2")?;
-  /// batch.push((state_handle, signature1));
+  /// let state2 = SignatureVerificationState::open(&pk, None)?;
+  /// state2.update(b"message part 1")?;
+  /// state2.update(b"message part 2")?;
   ///
-  /// let state_handle = signature_verification_state_open(pk_handle, None)?;
-  /// signature_verification_state_update(state_handle, b"message part 1")?;
-  /// signature_verification_state_update(state_handle, b"message part 2")?;
-  /// batch.push((state_handle, signature2));
-  ///
-  /// let results = batch_signature_state_verify(batch)?;
+  /// let results = batch_signature_state_verify(&[(&state1, &signature1), (&state2, &signature2)])?;
   /// ```
   batch-signature-state-verify: func(states: list<signature-verification-input>) -> result<signature-verification-results, crypto-errno>;
 }

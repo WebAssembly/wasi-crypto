@@ -4,20 +4,6 @@ interface signatures-batch {
   use common.{crypto-errno};
   use signatures.{signature-verification-state, signature, signature-state};
 
-  /// The result of a signature sign operation: a signature, or the reason why it could not be computed.
-  type signature-sign-result = result<signature, crypto-errno>;
-
-  /// A list of signature_sign results.
-  type signature-results = list<signature-sign-result>;
-
-  /// A tuple of a signature verification state and the signature to verify.
-  ///
-  /// Used for grouping signature verification state to be verified with the signature to verify.
-  /// Used with batch_signature_state_verify().
-  type signature-verification-input = tuple<borrow<signature-verification-state>, borrow<signature>>;
-
-  type signature-verification-results = list<result<_, crypto-errno>>;
-
   /// Compute a batch of signatures.
   ///
   /// This is a batch version of the `signature-state.sign` operation and is an extension of the `signatures` interface.
@@ -43,19 +29,21 @@ interface signatures-batch {
   /// state2.update(b"message part 1")?;
   /// state2.update(b"message part 2")?;
   ///
-  /// let results = batch_signature_state_sign(&[&state1, &state2])?;
+  /// let results = signatures_batch::sign(&[&state1, &state2])?;
   ///
   /// for result in results {
   ///     let signature = result?;
   ///     let raw_signature = signature.export(SignatureEncoding::Raw)?;
   /// }
   /// ```
-  batch-signature-state-sign: func(states: list<borrow<signature-state>>) -> result<signature-results, crypto-errno>;
+  sign: func(states: list<borrow<signature-state>>) -> result<list<result<signature, crypto-errno>>, crypto-errno>;
 
   /// Verify a batch of signatures.
   ///
   /// This is a batch version of the `signature-verification-state.verify` operation and is
   /// an extension of the `signatures` interface.
+  ///
+  /// Each entry of the input list is a tuple of a state and the signature to verify with it.
   ///
   /// The function returns an error code if the batch could not be processed:
   ///  - `not_implemented`: Batch functionality is not supported.
@@ -79,7 +67,7 @@ interface signatures-batch {
   /// state2.update(b"message part 1")?;
   /// state2.update(b"message part 2")?;
   ///
-  /// let results = batch_signature_state_verify(&[(&state1, &signature1), (&state2, &signature2)])?;
+  /// let results = signatures_batch::verify(&[(&state1, &signature1), (&state2, &signature2)])?;
   /// ```
-  batch-signature-state-verify: func(states: list<signature-verification-input>) -> result<signature-verification-results, crypto-errno>;
+  verify: func(states: list<tuple<borrow<signature-verification-state>, borrow<signature>>>) -> result<list<result<_, crypto-errno>>, crypto-errno>;
 }

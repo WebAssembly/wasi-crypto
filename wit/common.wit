@@ -197,7 +197,4 @@ interface common {
 
   /// A UNIX timestamp, in seconds since 01/01/1970.
   type timestamp = u64;
-
-  /// A 64-bit value
-  type %u64 = u64;
 }

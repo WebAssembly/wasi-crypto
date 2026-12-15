@@ -1,7 +1,7 @@
 package wasi:crypto@0.13.0;
 
 interface symmetric {
-  use common.{crypto-errno, size, %u64};
+  use common.{crypto-errno, size};
 
   /// A set of options for symmetric operations.
   ///
@@ -76,19 +76,6 @@ interface symmetric {
     %export: func() -> result<list<u8>, crypto-errno>;
   }
 
-  /// Symmetric key index, only required by the Interface Types translation layer.
-  enum opt-symmetric-key-u {
-    some,
-    none,
-  }
-
-  /// An optional symmetric key.
-  ///
-  /// This union simulates an `Option<SymmetricKey>` type to make the `symmetric_key` parameter of some functions optional.
-  @deprecated(version = 0.11.0)
-  @since(version = 0.11.0)
-  type opt-symmetric-key = option<symmetric-key>;
-
   /// A state to perform symmetric operations.
   ///
   /// The state is not reset nor invalidated after an option has been performed.
@@ -143,7 +130,7 @@ interface symmetric {
     /// state.absorb(b"data")?;
     /// state.absorb(b"more_data")?;
     /// let computed_tag = state.squeeze_tag()?;
-    /// let raw_tag = SymmetricTag::pull(computed_tag)?;
+    /// let raw_tag = SymmetricTag::pull(computed_tag);
     /// ```
     ///
     /// Verification:
@@ -209,7 +196,7 @@ interface symmetric {
     /// state.absorb(b"password")?;
     ///
     /// let pw_str_tag = state.squeeze_tag()?;
-    /// let pw_str = SymmetricTag::pull(pw_str_tag)?;
+    /// let pw_str = SymmetricTag::pull(pw_str_tag);
     /// ```
     ///
     /// - **AEAD encryption with an explicit nonce**
@@ -268,7 +255,7 @@ interface symmetric {
     /// The function may return `options_not_set` if an option was not set.
     ///
     /// It may also return `unsupported_option` if the option doesn't exist for the chosen algorithm.
-    options-get-u64: func(name: string) -> result<%u64, crypto-errno>;
+    options-get-u64: func(name: string) -> result<u64, crypto-errno>;
 
     /// Clone a symmetric state.
     ///
@@ -322,7 +309,7 @@ interface symmetric {
     /// For session-based authentication encryption, this returns a key that can be used to resume a session without storing a nonce.
     ///
     /// `invalid_operation` is returned for algorithms not supporting this operation.
-    squeeze-key: func(alg-str: string) -> result<symmetric-key, crypto-errno>;
+    squeeze-key: func(algorithm: string) -> result<symmetric-key, crypto-errno>;
 
     /// Return the maximum length of an authentication tag for the current algorithm.
     ///
@@ -407,19 +394,19 @@ interface symmetric {
   resource symmetric-tag {
     /// Return the length of an authentication tag.
     ///
-    /// This function can be used by a guest to allocate the correct buffer size to copy a computed authentication tag.
-    len: func() -> result<size, crypto-errno>;
+    /// Unlike `symmetric-tag.pull()`, this function doesn't consume the handle.
+    len: func() -> size;
 
-    /// Copy an authentication tag into a guest-allocated buffer.
+    /// Return an authentication tag as raw bytes.
     ///
     /// The handle is consumed and becomes invalid after this call.
     ///
     /// Example usage:
     ///
     /// ```rust
-    /// let raw_tag = SymmetricTag::pull(tag)?;
+    /// let raw_tag = SymmetricTag::pull(tag);
     /// ```
-    pull: static func(this: symmetric-tag) -> result<list<u8>, crypto-errno>;
+    pull: static func(this: symmetric-tag) -> list<u8>;
 
     /// Verify that a computed authentication tag matches the expected value, in constant-time.
     ///

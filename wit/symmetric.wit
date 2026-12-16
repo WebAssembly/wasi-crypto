@@ -35,18 +35,6 @@ interface symmetric {
     ///
     /// This function may return `unsupported_option` if an option that doesn't exist for any implemented algorithms is specified.
     set-u64: func(name: string, value: u64) -> result<_, crypto-errno>;
-
-    /// Set or update buffer that the host can use or return data into.
-    ///
-    /// This is for example used to set the scratch buffer required by memory-hard functions.
-    ///
-    /// NOTE: In WITX, this was a raw pointer into guest linear memory, ensuring the allocation counted against the guest's memory budget.
-    /// This implementation using `list<u8>` does not have this guarantee and serves as a stopgap till [caller-supplied buffers](https://wasi.dev/roadmap) arrive in future WASI 0.3.x release.
-    ///
-    /// This function may return `unsupported_option` if an option that doesn't exist for any implemented algorithms is specified.
-    @deprecated(version = 0.11.0)
-    @since(version = 0.11.0)
-    set-guest-buffer: func(name: string, buffer: list<u8>) -> result<_, crypto-errno>;
   }
 
   /// A symmetric key.
@@ -185,10 +173,9 @@ interface symmetric {
     /// - **Password hashing**
     ///
     /// ```rust
-    /// let memory = vec![0u8; 1_000_000_000];
     /// let options = SymmetricOptions::new();
-    /// options.set_guest_buffer("memory", &memory)?;
-    /// options.set_u64("opslimit", 5)?;
+    /// options.set_u64("memory_limit", 1_000_000_000)?;
+    /// options.set_u64("ops_limit", 5)?;
     /// options.set_u64("parallelism", 8)?;
     ///
     /// let state = SymmetricState::open("ARGON2-ID-13", None, Some(&options))?;

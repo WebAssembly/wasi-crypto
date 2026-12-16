@@ -1,7 +1,8 @@
-package wasi:crypto@0.12.0;
+package wasi:crypto@0.13.0;
 
+/// Digital signatures.
 interface signatures {
-  use common.{crypto-errno, array-output, keypair-encoding, publickey-encoding, secretkey-encoding};
+  use common.{crypto-errno, keypair-encoding, publickey-encoding, secretkey-encoding};
 
   /// Encoding to use for importing or exporting a signature.
   enum signature-encoding {
@@ -33,16 +34,6 @@ interface signatures {
     ///
     /// This function may return `unsupported_option` if an option that doesn't exist for any implemented algorithms is specified.
     set-u64: func(name: string, value: u64) -> result<_, crypto-errno>;
-
-    /// Set or update buffer that the host can use or return data into.
-    ///
-    /// NOTE: In WITX, this was a raw pointer into guest linear memory, ensuring the allocation counted against the guest's memory budget.
-    /// This implementation using `list<u8>` does not have this guarantee and serves as a stopgap till [caller-supplied buffers](https://wasi.dev/roadmap) arrive in future WASI 0.3.x release.
-    ///
-    /// This function may return `unsupported_option` if an option that doesn't exist for any implemented algorithms is specified.
-    @deprecated(version = 0.11.0)
-    @since(version = 0.11.0)
-    set-guest-buffer: func(name: string, buffer: list<u8>) -> result<_, crypto-errno>;
   }
 
   /// A key pair, for signatures.
@@ -69,9 +60,9 @@ interface signatures {
 
     /// Import a key pair.
     ///
-    /// This function creates a `keypair` object from existing material.
+    /// This function creates a `signature-keypair` object from existing material.
     ///
-    /// It may return `unsupported_algorithm` if the encoding scheme is not supported, or `invalid_key` if the key cannot be decoded.
+    /// It may return `unsupported_encoding` if the encoding scheme is not supported, or `invalid_key` if the key cannot be decoded.
     ///
     /// The function may also return `unsupported_algorithm` if the algorithm is not supported by the host.
     ///
@@ -83,12 +74,14 @@ interface signatures {
     %import: static func(algorithm: string, encoded: list<u8>, encoding: keypair-encoding) -> result<signature-keypair, crypto-errno>;
 
     /// Create a key pair from a public key and a secret key.
+    ///
+    /// The function returns `incompatible_keys` if the keys were created for incompatible algorithms.
     from-pk-and-sk: static func(publickey: borrow<signature-publickey>, secretkey: borrow<signature-secretkey>) -> result<signature-keypair, crypto-errno>;
 
     /// Export a key pair as the given encoding format.
     ///
     /// May return `prohibited_operation` if this operation is denied or `unsupported_encoding` if the encoding is not supported.
-    %export: func(encoding: keypair-encoding) -> result<array-output, crypto-errno>;
+    %export: func(encoding: keypair-encoding) -> result<list<u8>, crypto-errno>;
 
     /// Get the public key of a key pair.
     publickey: func() -> result<signature-publickey, crypto-errno>;
@@ -120,7 +113,7 @@ interface signatures {
     /// Export a public key as the given encoding format.
     ///
     /// May return `unsupported_encoding` if the encoding is not supported.
-    %export: func(encoding: publickey-encoding) -> result<array-output, crypto-errno>;
+    %export: func(encoding: publickey-encoding) -> result<list<u8>, crypto-errno>;
 
     /// Check that a public key is valid and in canonical form.
     ///
@@ -144,7 +137,7 @@ interface signatures {
     /// Export a secret key as the given encoding format.
     ///
     /// May return `unsupported_encoding` if the encoding is not supported.
-    %export: func(encoding: secretkey-encoding) -> result<array-output, crypto-errno>;
+    %export: func(encoding: secretkey-encoding) -> result<list<u8>, crypto-errno>;
   }
 
   /// A signature.
@@ -169,12 +162,12 @@ interface signatures {
     /// This function exports a signature object using the specified encoding.
     ///
     /// May return `unsupported_encoding` if the signature cannot be encoded into the given format.
-    %export: func(encoding: signature-encoding) -> result<array-output, crypto-errno>;
+    %export: func(encoding: signature-encoding) -> result<list<u8>, crypto-errno>;
   }
 
   /// A state to absorb data to be signed.
   ///
-  /// After a signature has been computed or verified, the state remains valid for further operations.
+  /// After a signature has been computed, the state remains valid for further operations.
   ///
   /// A subsequent signature would sign all the data accumulated since the creation of the state object.
   resource signature-state {
@@ -182,7 +175,7 @@ interface signatures {
     ///
     /// This function allows data to be signed to be supplied in a streaming fashion.
     ///
-    /// The state is not closed and can be used after a signature has been computed, allowing incremental updates by calling `signature-state.update()` again afterwards.
+    /// The state is not consumed and can be used after a signature has been computed, allowing incremental updates by calling `signature-state.update()` again afterwards.
     ///
     /// An options set can be given to set parameters that are bound to the signature, such as a context string.
     /// Options are copied when the state is created, so the options set can be modified or reused afterwards.
@@ -202,7 +195,7 @@ interface signatures {
     /// state.update(b"message part 1")?;
     /// state.update(b"message part 2")?;
     /// let signature = state.sign()?;
-    /// let raw_signature = ArrayOutput::pull(signature.export(SignatureEncoding::Raw)?)?;
+    /// let raw_signature = signature.export(SignatureEncoding::Raw)?;
     /// ```
     ///
     /// Example usage - signature creation with a context
@@ -236,9 +229,9 @@ interface signatures {
   resource signature-verification-state {
     /// Create a new state to collect data to verify a signature on.
     ///
-    /// This is the verification counterpart of `signature_state`.
+    /// This is the verification counterpart of `signature-state`.
     ///
-    /// Data can be injected using `signature-verification-state.update()`, and the state is not closed after a verification, allowing incremental verification.
+    /// Data can be injected using `signature-verification-state.update()`, and the state is not consumed by a verification, allowing incremental verification.
     ///
     /// The function accepts the same options as `signature-state.open()`, and returns the same errors for them.
     /// A signature only verifies if the options match the ones it was created with.
@@ -262,7 +255,7 @@ interface signatures {
 
     /// Check that the given signature verifies for the data collected up to that point.
     ///
-    /// The state is not closed and can absorb more data to allow for incremental verification.
+    /// The state is not consumed and can absorb more data to allow for incremental verification.
     ///
     /// The function returns `verification_failed` if the signature doesn't verify for that data.
     ///

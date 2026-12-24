@@ -403,12 +403,18 @@ A `wasi-crypto` implementation MUST implement the following algorithms, and MUST
 | `TURBOSHAKE-256`     | TurboSHAKE extendable-output function with a 256 bit security level                                                     |
 | `KT128`              | KangarooTwelve extendable-output function with a 128 bit security level                                                 |
 | `KT256`              | KangarooTwelve extendable-output function with a 256 bit security level                                                 |
-| `AEGIS-128L`         | AEGIS128L authenticated cipher                                                                                          |
-| `AEGIS-128X2`        | AEGIS128X2 authenticated cipher                                                                                         |
-| `AEGIS-128X4`        | AEGIS128X4 authenticated cipher                                                                                         |
-| `AEGIS-256`          | AEGIS256 authenticated cipher                                                                                           |
-| `AEGIS-256X2`        | AEGIS256X2 authenticated cipher                                                                                         |
-| `AEGIS-256X4`        | AEGIS256X4 authenticated cipher                                                                                         |
+| `AEGIS-128L`         | AEGIS-128L authenticated cipher with a 128 bit tag, as specified in RFC10032                                            |
+| `AEGIS-128L-256`     | AEGIS-128L authenticated cipher with a 256 bit tag, as specified in RFC10032                                            |
+| `AEGIS-128X2`        | AEGIS-128X2 authenticated cipher with a 128 bit tag, as specified in RFC10032                                           |
+| `AEGIS-128X2-256`    | AEGIS-128X2 authenticated cipher with a 256 bit tag, as specified in RFC10032                                           |
+| `AEGIS-128X4`        | AEGIS-128X4 authenticated cipher with a 128 bit tag, as specified in RFC10032                                           |
+| `AEGIS-128X4-256`    | AEGIS-128X4 authenticated cipher with a 256 bit tag, as specified in RFC10032                                           |
+| `AEGIS-256`          | AEGIS-256 authenticated cipher with a 128 bit tag, as specified in RFC10032                                             |
+| `AEGIS-256-256`      | AEGIS-256 authenticated cipher with a 256 bit tag, as specified in RFC10032                                             |
+| `AEGIS-256X2`        | AEGIS-256X2 authenticated cipher with a 128 bit tag, as specified in RFC10032                                           |
+| `AEGIS-256X2-256`    | AEGIS-256X2 authenticated cipher with a 256 bit tag, as specified in RFC10032                                           |
+| `AEGIS-256X4`        | AEGIS-256X4 authenticated cipher with a 128 bit tag, as specified in RFC10032                                           |
+| `AEGIS-256X4-256`    | AEGIS-256X4 authenticated cipher with a 256 bit tag, as specified in RFC10032                                           |
 | `AES-128-GCM-SIV`    | AES-GCM-SIV authenticated cipher with a 128 bit key                                                                     |
 | `AES-256-GCM-SIV`    | AES-GCM-SIV authenticated cipher with a 256 bit key                                                                     |
 | `AES-128-SIV`        | AES-SIV authenticated cipher with a 128 bit key, as specified in RFC5297                                                |

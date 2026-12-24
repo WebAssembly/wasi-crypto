@@ -247,6 +247,8 @@ In addition, an implementation MAY allow these signatures to be serialized using
 | p384      | raw secret scalar encoded as big endian, SEC-1, unencrypted PKCS#8, PEM-encoded unencrypted PKCS#8 | SEC-1, unencrypted PKCS#8, PEM-encoded unencrypted PKCS#8 | SEC-1, unencrypted PKCS#8, PEM-encoded unencrypted PKCS#8 |
 | secp256k1 | raw secret scalar encoded as big endian, SEC-1, unencrypted PKCS#8, PEM-encoded unencrypted PKCS#8 | SEC-1, unencrypted PKCS#8, PEM-encoded unencrypted PKCS#8 | SEC-1, unencrypted PKCS#8, PEM-encoded unencrypted PKCS#8 |
 | RSA       | unencrypted PKCS#8, PEM-encoded unencrypted PKCS#8                                                 | unencrypted PKCS#8, PEM-encoded unencrypted PKCS#8        | unencrypted PKCS#8, PEM-encoded unencrypted PKCS#8        |
+| ML-DSA    | raw (32 byte seed, cf. FIPS 204)                                                                   | raw (32 byte seed, cf. FIPS 204)                          | raw (cf. FIPS 204)                                        |
+| SLH-DSA   | raw (secret key + public key encoded as in FIPS 205)                                               | raw (cf. FIPS 205)                                        | raw (cf. FIPS 205)                                        |
 
 ## Array outputs
 
@@ -390,6 +392,10 @@ A `wasi-crypto` implementation MUST implement the following algorithms, and MUST
 | `SLH-DSA-SHA2-128F`  | SLH-DSA-SHA2-128F post-quantum signature scheme, as standardized by NIST                                                |
 | `SLH-DSA-SHA2-256S`  | SLH-DSA-SHA2-256S post-quantum signature scheme, as standardized by NIST                                                |
 | `SLH-DSA-SHA2-256F`  | SLH-DSA-SHA2-256F post-quantum signature scheme, as standardized by NIST                                                |
+| `SLH-DSA-SHAKE-128S` | SLH-DSA-SHAKE-128S post-quantum signature scheme, as standardized by NIST                                               |
+| `SLH-DSA-SHAKE-128F` | SLH-DSA-SHAKE-128F post-quantum signature scheme, as standardized by NIST                                               |
+| `SLH-DSA-SHAKE-256S` | SLH-DSA-SHAKE-256S post-quantum signature scheme, as standardized by NIST                                               |
+| `SLH-DSA-SHAKE-256F` | SLH-DSA-SHAKE-256F post-quantum signature scheme, as standardized by NIST                                               |
 | `XOODYAK-128`        | XOODYAK lightweight scheme, as specified in the most recent submission to NIST competition for lightweight cryptography |
 | `XCHACHA20-POLY1305` | ChaCha20-Poly1305 AEAD with an extended nonce, as specified in the most recent `draft-irtf-cfrg-xchacha` CFRG draft     |
 | `ASCON-AEAD`         | ASCON lightweight authenticated cipher, as standardized by NIST in SP 800-232                                           |

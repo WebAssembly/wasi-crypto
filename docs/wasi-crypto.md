@@ -1267,7 +1267,7 @@ The `nonce` option MAY not be set by a guest application. In that case:
 
 Nonces MUST NOT be automatically generated for any of the algorithms currently required by this document.
 
-However, they MAY be automatically generated for the `XCHACHA20-POLY1305` recommended addition, using a cryptographically-secure random number generator.
+However, they MAY be automatically generated for `XCHACHA20-POLY1305` and for all the AEGIS variants, using a cryptographically-secure random number generator.
 
 A runtime generating a nonce MUST define a `nonce` option set to that nonce, even if the guest application didn't provide that option when creating the state.
 

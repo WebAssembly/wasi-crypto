@@ -2123,6 +2123,8 @@ This function has no output.
 > Absorb data into the signature state.
 >
 > This function may return `unsupported_feature` if the selected algorithm doesn't support incremental updates.
+>
+> For signature systems that don't safely support checkpoint signatures, it returns `unsupported_feature` once `signature_state_sign()` has been called on this state.
 
 
 ---

@@ -218,9 +218,9 @@ interface signatures {
 
     /// Absorb data into the signature state.
     ///
-    /// This function may return `unsupported_feature` if the selected algorithm doesn't support incremental updates,
-    /// or if `signature-state.sign` has already been called on this state (e.g. pure Ed25519, which does not support
-    /// re-feeding data after a signature has been produced).
+    /// This function may return `unsupported_feature` if the selected algorithm doesn't support incremental updates.
+    ///
+    /// For signature systems that don't safely support checkpoint signatures, it returns `unsupported_feature` once `signature-state.sign()` has been called on this state.
     update: func(input: list<u8>) -> result<_, crypto-errno>;
 
     /// Compute a signature for all the data collected up to that point.

@@ -640,6 +640,11 @@ Guest applications should not make any assertion about the maximum supported len
 
 Additional `signature_state_update()`+`signature_state_sign()` sequences can be made in order to incrementally sign the input since the beginning of the transcript.
 
+Some signature systems, such as EdDSA, don't safely support these checkpoint signatures.
+For these, `signature_state_update()` MUST return the `unsupported_feature` error code once `signature_state_sign()` has been called.
+
+`signature_state_sign()` can still be called again, and signs the same input.
+
 Nonces and random bytes required by a signature algorithm are never supplied by guest applications.
 Generating them is the responsibility of the host.
 
@@ -648,7 +653,7 @@ Hedging is meant to keep signing safe when the random number generator misbehave
 
 - `ML-DSA` and `SLH-DSA` SHOULD use the hedged variants, which are the default ones in FIPS 204 and FIPS 205.
 - `ECDSA` nonces MUST either be computed with the deterministic procedure of RFC 6979, or be uniformly distributed integers in the `[1, n-1]` range obtained from a cryptographically secure random number generator, `n` being the order of the group. A host SHOULD prefer the variant described in section 3.6 of RFC 6979, where random bytes are an additional input of the deterministic procedure.
-- `Ed25519` and `Ed448` signatures MUST be computed as specified in RFC 8032, which is deterministic, or with a hedged construction built on top of it, such as the one from the most recent `draft-irtf-cfrg-det-sigs-with-noise` CFRG draft. These signatures are verified exactly as specified in RFC 8032.
+- `Ed25519` and `Ed448` signatures MUST be computed as specified in RFC 8032, which is deterministic, or with a hedged construction built on top of it, such as the one from the most recent `draft-irtf-cfrg-det-sigs-with-noise` CFRG draft. A host that doesn't keep a copy of the message MAY instead derive the nonce from the secret key and fresh random bytes obtained from a cryptographically secure random number generator, but MUST NOT sign two different messages with the same nonce. In all cases, signatures are verified exactly as specified in RFC 8032.
 - `RSA_PSS` signatures MUST use a salt that is generated for every signature with a cryptographically secure random number generator.
 
 As a result, guest applications MUST NOT expect two signatures of the same input to be identical, and MUST NOT expect them to be different either.

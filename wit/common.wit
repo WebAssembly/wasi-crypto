@@ -1,19 +1,11 @@
-package wasi:crypto@0.12.0;
+package wasi:crypto@0.13.0;
 
-/// Types and resources shared by every algorithm family.
+/// Types shared by every algorithm family.
 interface common {
   type key-id = list<u8>;
 
   /// Error codes.
-  variant crypto-errno {
-    /// Operation succeeded.
-    success,
-
-    /// An error occurred during a conversion from a host type to a guest type.
-    ///
-    /// Only an internal bug can throw this error.
-    guest-error,
-
+  enum crypto-errno {
     /// The requested operation is valid, but not implemented by the host.
     not-implemented,
 
@@ -67,13 +59,7 @@ interface common {
     /// Unlike `verification_failed`, this error code is returned when the signature cannot possibly verify for any input.
     invalid-signature,
 
-    /// An attempt was made to close a handle that was already closed.
-    closed,
-
-    /// A function was called with an unassigned handle, a closed handle, or handle of an unexpected type.
-    invalid-handle,
-
-    /// The host needs to copy data to a guest-allocated buffer, but that buffer is too small.
+    /// A size limit was exceeded, such as the maximum amount of data that the algorithm can process.
     overflow,
 
     /// An internal error occurred.
@@ -91,7 +77,7 @@ interface common {
     /// This is returned by symmetric operations.
     ///
     /// Many hash functions, in particular, do not support keys without being used in particular constructions.
-    /// Blindly ignoring a key provided by mistake while trying to open a context for such as function could cause serious security vulnerabilities.
+    /// Blindly ignoring a key provided by mistake while trying to open a context for such a function could cause serious security vulnerabilities.
     ///
     /// These functions must refuse to create the context and return this error instead.
     key-not-supported,
@@ -154,6 +140,7 @@ interface common {
     /// A managed key or secret expired and cannot be used any more.
     expired,
   }
+
   /// Encoding to use for importing or exporting a key pair.
   enum keypair-encoding {
     /// Raw bytes.
@@ -211,34 +198,4 @@ interface common {
 
   /// A UNIX timestamp, in seconds since 01/01/1970.
   type timestamp = u64;
-
-  /// A 64-bit value
-  type %u64 = u64;
-
-  /// Handle for functions returning output whose size may be large or not known in advance.
-  ///
-  /// An `array_output` object contains a host-allocated byte array.
-  ///
-  /// A guest can get the size of that array after a function returns in order to then allocate a buffer of the correct size.
-  /// In addition, the content of such an object can be consumed by a guest in a streaming fashion.
-  ///
-  /// An `array_output` handle is automatically closed after its full content has been consumed.
-  resource array-output {
-    /// Return the length of an `array_output` object.
-    ///
-    /// This allows a guest to allocate a buffer of the correct size in order to copy the output of a function returning this object type.
-    len: func() -> result<size, crypto-errno>;
-
-    /// Copy the content of an `array_output` object into an application-allocated buffer.
-    ///
-    /// The function returns the copied bytes. The handle is consumed and becomes invalid after this call.
-    ///
-    /// Example usage:
-    ///
-    /// ```rust
-    /// let len = output.len()?;
-    /// let out = ArrayOutput::pull(output)?;
-    /// ```
-    pull: static func(this: array-output) -> result<list<u8>, crypto-errno>;
-  }
 }
